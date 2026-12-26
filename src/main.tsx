@@ -1,12 +1,11 @@
+import { Guidebook } from './Guidebook'
 import { Checkpoints } from './Checkpoints'
 import { paths, zhCN } from './locale'
 import { Press } from './Press'
 import { Future } from './Future'
-import './style.css'
 import { serialize, parseArchive, download } from './transfer'
 import { useEffect, useState, useRef } from 'react'
-import './layout.css'
-import { createRoot } from 'react-dom/client'
+import Tutorial from './Tutorial'
 import {
   Archive as Box,
   Bell,
@@ -46,11 +45,10 @@ import { Archive, Country, Article, Lab } from './Research'
 import { PoliticsPage } from './PoliticsPage'
 import { EconPage } from './EconPage'
 import { controlled, parties, hasControl } from './politics'
-import { autosave, restore, save, slots, type Slot } from './storage'
+import { autosave, save, slots, type Slot } from './storage'
 
 import { Appearance, Wordmark } from './Appearance'
 import { choices, themes, ThemeContext, useTheme, type Theme } from './themes'
-import './themes.css'
 
 const navigation = [
   ['国家事务', ['国家总览', LayoutDashboard], ['国家地图', Map], ['国会政治', Landmark], ['选举中心', Vote]],
@@ -316,29 +314,39 @@ function Saves({
     </div>
   )
 }
-function Guide() {
-  return (
-    <div className="stack">
-      <h3>从一次改革开始</h3>
-      <p>
-        在「政策实验室」选择公共住房计划，比较 5
-        年后的债务与支持率，再提交国会。在「国会政治」争取跨党支持，推进季度完成委员会审查、二读和终审。
-      </p>
-      <h3>争取多数</h3>
-      <p>
-        在选举中心分配竞选资金，关注摇摆选区。选举后可协商多数联盟，若跳过组阁期，议员将自行谈判。执政身份随新内阁交接，政党身份则保持不变。
-      </p>
-      <h3>控制时间</h3>
-      <p>
-        每次推进一季。播放与快进分别每 3 秒、0.6
-        秒推进一季。未处理的政务由内阁代办。打开弹窗会暂停。点击顶部日期，可托管 1 至 25
-        年，查看模拟结果后再决定是否接手。年度增长和通胀以同比计，pp 表示百分点。
-      </p>
-      <p>在设置中更换身份和种子，存档管理可比较平行路线。虚构经济数据仅供模拟游戏使用。</p>
-    </div>
-  )
-}
-function App({ initial, local }: { initial: Game; local: boolean }) {
+export default function App({
+  initial,
+  local,
+  onWorld,
+  guided,
+}: {
+  initial: Game
+  local: boolean
+  onWorld: (g: Game) => void
+  guided: boolean
+}) {
+  const [coach, setCoach] = useState(() => {
+    try {
+      return guided || localStorage.getItem('altera-coach-enabled') === '1'
+    } catch {
+      return guided
+    }
+  })
+  function coachToggle(enabled: boolean) {
+    open('')
+    setCoach(enabled)
+  }
+  useEffect(() => {
+    if (guided) coachToggle(true)
+  }, [guided])
+  useEffect(() => {
+    try {
+      localStorage.setItem('altera-coach-enabled', coach ? '1' : '0')
+    } catch {}
+  }, [coach])
+  useEffect(() => {
+    if (coach) run(0)
+  }, [coach])
   const [g, replace] = useState(initial),
     [page, setPage] = useState<string>(current),
     [panel, show] = useState(''),
@@ -437,6 +445,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
   }, [status])
   useEffect(() => {
     let stale = false
+    onWorld(g)
     autosave(g)
       .then(() => {
         if (!stale) ok(true)
@@ -541,6 +550,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
                 menu(true)
                 run(0)
               }}
+              data-coach="sidebar"
               aria-label="打开菜单"
             >
               <Menu />
@@ -578,6 +588,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
                 ))}
               </div>
               <button
+                data-coach="advance"
                 className="btn primary step"
                 onClick={() => {
                   run(0)
@@ -588,7 +599,12 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
               </button>
             </div>
             <div className="extras">
-              <button className="icon help" aria-label="游戏指南" onClick={() => open('游戏指南')}>
+              <button
+                className="icon help"
+                data-coach="guides"
+                aria-label="游戏指南"
+                onClick={() => open('游戏指南')}
+              >
                 <CircleHelp size={20} />
               </button>
               <button className="icon bell" aria-label="消息中心" onClick={() => go('新闻中心')}>
@@ -638,6 +654,17 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
             </div>
           </main>
         </div>
+        {coach && (
+          <Tutorial
+            key={session}
+            g={g}
+            page={page}
+            go={go}
+            panel={panel}
+            open={open}
+            close={() => coachToggle(false)}
+          />
+        )}
         <dialog
           ref={dialog}
           aria-label={panel}
@@ -689,7 +716,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
                   </button>
                 </div>
               ) : (
-                <Guide />
+                <Guidebook go={go} page={page} coach={coach} toggle={() => coachToggle(!coach)} />
               )}
               {status && (
                 <div role="status" className="inlineMessage">
@@ -708,20 +735,3 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
     </ThemeContext.Provider>
   )
 }
-async function boot() {
-  try {
-    document.documentElement.classList.toggle('readable', localStorage.getItem('altera-text') === '1')
-  } catch {
-    /* session only */
-  }
-  let initial = create(),
-    local = true
-  try {
-    const state = await restore()
-    if (state?.version === 1) initial = state
-  } catch {
-    local = false
-  }
-  createRoot(document.getElementById('root')!).render(<App initial={initial} local={local} />)
-}
-void boot()

@@ -88,6 +88,7 @@ export function Lab({ g, act, go }: UI) {
           {policies.map((q, k) => (
             <button
               aria-pressed={i === k}
+              data-coach={`reform-${k}`}
               className={i === k ? 'chosen' : ''}
               key={q.id}
               onClick={() => choose(k)}
@@ -156,7 +157,13 @@ export function Lab({ g, act, go }: UI) {
           <button className="btn" onClick={() => go('国会政治')}>
             查看国会
           </button>
-          <button disabled={!!reason} className="btn primary" onClick={() => act((w) => propose(w, b))}>
+          <button
+            data-coach="submit"
+            data-lesson-state={`policy-${i}`}
+            disabled={!!reason}
+            className="btn primary"
+            onClick={() => act((w) => propose(w, b))}
+          >
             {reason || '提交国会审议'}
           </button>
         </div>

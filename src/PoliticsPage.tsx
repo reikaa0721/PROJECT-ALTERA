@@ -131,7 +131,11 @@ function Coalition({ g, act }: PageProps) {
           ? '有党团拒绝签署，请调整阁位或纲领。'
           : '各党团均同意本方案。'
   return (
-    <div className={'card pol-stack' + (p.forming ? ' pol-forming' : '')}>
+    <div
+      data-coach="cabinet"
+      data-lesson-state={valid ? 'accepted' : recommended.ids.length ? 'offer' : 'manual'}
+      className={'card pol-stack' + (p.forming ? ' pol-forming' : '')}
+    >
       <div className="pol-row">
         <h2>
           <Users size={18} /> 联合组阁
@@ -166,6 +170,7 @@ function Coalition({ g, act }: PageProps) {
       {recommended.ids.length > 0 ? (
         <button
           className="btn"
+          data-coach="offer"
           disabled={recommendedActive}
           onClick={() => {
             setIds(recommended.ids)
@@ -271,6 +276,7 @@ function Coalition({ g, act }: PageProps) {
       {p.forming && hasControl(g) && (
         <button
           className="btn primary"
+          data-coach="sign"
           disabled={!valid}
           onClick={() => act((x) => form(x, ids, pledge, cabinet))}
         >
@@ -412,7 +418,9 @@ function Bills({ g, act }: PageProps) {
     <div className="pol-stack">
       <div className="card pol-stack">
         <div className="pol-row">
-          <h2>立法议程</h2>
+          <h2 data-coach="bills" data-lesson-state="bills">
+            立法议程
+          </h2>
           <span className="pol-tag">在审 {p.bills.length} / 4</span>
         </div>
         <p className="muted">
@@ -475,7 +483,7 @@ function Bills({ g, act }: PageProps) {
         const actor = controlled(g)
         const eligible = hasControl(g) && (g.mode === '沙盒' || b.sponsor === actor)
         return (
-          <div className="card pol-stack" key={b.id}>
+          <div className="card pol-stack" data-coach={`bill-${b.id}`} key={b.id}>
             <div className="pol-row">
               <h2>
                 #{b.id}　{b.name}
@@ -892,6 +900,8 @@ function Campaign({ g, act }: PageProps) {
             <div className="pol-row">
               <button
                 className="btn primary"
+                data-coach="campaign"
+                data-lesson-state="campaign"
                 disabled={power < 10}
                 onClick={() =>
                   act((x) => {
@@ -974,7 +984,7 @@ function Campaign({ g, act }: PageProps) {
         <p className="pol-tip">
           纲领同时影响选民偏好与国会表决倾向。{parties[p.platforms[actor]].platform}。
         </p>
-        <h3>电视辩论</h3>
+        <h3 data-coach="debate">电视辩论</h3>
         <label className="pol-row">
           主攻议题
           <select
@@ -1375,6 +1385,7 @@ function ElectionNight({ g }: PageProps) {
           <input
             className="pol-slider"
             aria-label="开票进度"
+            data-lesson-state={count === 96 ? 'counted-' + idx : 'counting'}
             min={0}
             max={96}
             value={count}
@@ -1646,7 +1657,13 @@ export function PoliticsPage(props: PageProps) {
     <div className="pol-root pol-stack">
       <div className="tabs">
         {tabs.map((name, i) => (
-          <button key={i} className={index === i ? 'active' : ''} onClick={() => setIndex(i)}>
+          <button
+            key={i}
+            data-coach={`tab-${i}`}
+            aria-pressed={index === i}
+            className={index === i ? 'active' : ''}
+            onClick={() => setIndex(i)}
+          >
             {name}
             {i === 1 && !isElection && p.bills.length ? ' (' + p.bills.length + ')' : ''}
           </button>
@@ -1655,7 +1672,7 @@ export function PoliticsPage(props: PageProps) {
       {p.forming && index !== 0 && (
         <div className="pol-row pol-tip">
           <span>政府进入看守期。请在本季协商新内阁。</span>
-          <button className="btn" onClick={() => setIndex(0)}>
+          <button className="btn" data-coach="negotiate" onClick={() => setIndex(0)}>
             组阁协商 <ChevronRight size={14} />
           </button>
         </div>

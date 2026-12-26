@@ -8,7 +8,7 @@ const b = await chromium.launch({
 try {
   const p = await b.newPage()
   p.on('pageerror', console.error)
-  await p.goto(process.env.URL || 'http://localhost:3000/', { waitUntil: 'networkidle' })
+  await p.goto(process.env.URL || 'http://localhost:3000/#overview', { waitUntil: 'networkidle' })
   for (const w of [1440, 1280, 390]) {
     await p.setViewportSize({ width: w, height: w === 1440 ? 960 : 844 })
     await p.waitForTimeout(370)

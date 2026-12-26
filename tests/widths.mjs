@@ -9,7 +9,7 @@ const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
 try {
   const base = process.env.URL || 'http://localhost:3000'
-  await p.goto(base, { waitUntil: 'networkidle' })
+  await p.goto(base + '/#overview', { waitUntil: 'networkidle' })
   for (const width of [340, 390, 740, 915, 1025, 1120, 1370, 1600]) {
     await p.setViewportSize({ width, height: 860 })
     for (const slug of [

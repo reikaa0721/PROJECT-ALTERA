@@ -57,6 +57,7 @@ const key = 'altera-theme-v1'
 const valid = (s: string | null): s is Theme => s !== null && Object.hasOwn(themes, s)
 function initialTheme(): Theme {
   if (typeof window === 'undefined') return 'classic'
+  const preview = new URL(location.href).searchParams.get('theme')
   if (valid(preview)) return preview
   try {
     const saved = localStorage.getItem(key)
@@ -70,14 +71,15 @@ function paint(t: Theme) {
   document.documentElement.dataset.theme = t
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', themes[t].chrome)
 }
-const preview = typeof window === 'undefined' ? null : new URL(location.href).searchParams.get('theme')
 const initial = initialTheme()
 if (typeof document !== 'undefined') paint(initial)
 export const ThemeContext = createContext<Theme>('classic')
 export const useColors = () => themes[useContext(ThemeContext)]
 export function useTheme() {
-  const [theme, set] = useState<Theme>(initial)
-  const [persistent, confirm] = useState<boolean | null>(valid(preview) ? null : true)
+  const [theme, set] = useState<Theme>(initialTheme)
+  const [persistent, confirm] = useState<boolean | null>(
+    valid(new URL(location.href).searchParams.get('theme')) ? null : true,
+  )
   function choose(t: Theme) {
     paint(t)
     set(t)

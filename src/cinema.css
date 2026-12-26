@@ -1,0 +1,200 @@
+.theatre {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at center, #143131, #051517 85%);
+  padding: 0 max(5vw, 14px) 34px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  color: #efe8d9;
+  gap: 18px;
+  font-size: 15px;
+  color-scheme: dark;
+}
+.theatre a,
+.theatre button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  min-height: 42px;
+  color: #f1d4a1;
+  white-space: nowrap;
+}
+.theatre button:hover,
+.theatre a:hover {
+  color: white;
+}
+.filmHead,
+.filmFoot,
+.deck,
+.filmNext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.filmHead,
+.filmFoot,
+.projector,
+.filmNext {
+  width: min(100%, max(830px, 119vh), 1600px);
+}
+.filmHead {
+  padding-block: 16px;
+  border-bottom: 1px solid #ae9d6940;
+}
+.filmHead span {
+  letter-spacing: 4px;
+  font:
+    16px Georgia,
+    serif;
+}
+.filmFoot h1 {
+  font:
+    600 24px 'Songti SC',
+    'Noto Serif CJK SC',
+    serif;
+  letter-spacing: 2px;
+}
+.filmFoot p {
+  color: #a5bab4;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.projector {
+  border: 1px solid #dfc89740;
+  background: #051619;
+  box-shadow: 0 12px 66px #0004;
+}
+.filmCanvas {
+  position: relative;
+  cursor: pointer;
+}
+.theatre canvas {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+}
+.theatre .bigPlay {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  transform: translateX(-50%);
+  min-height: 46px;
+  padding: 9px 20px;
+  border: 1px solid #ddbf87;
+  background: #0c2428e6;
+  box-shadow: 0 5px 36px #0004;
+  border-radius: 30px;
+  font-size: 15px;
+}
+.deck {
+  padding: 5px 14px;
+  background: #0d2729;
+  gap: 12px;
+}
+.deck button {
+  width: 42px;
+  flex-shrink: 0;
+}
+.deck svg {
+  width: 19px;
+}
+.deck span {
+  font: 13px monospace;
+  color: #dfdfcb;
+}
+.deck input {
+  flex: 1;
+  min-width: 22px;
+  width: 0;
+  accent-color: #e6c589;
+  cursor: pointer;
+  height: 38px;
+}
+.filmNext {
+  justify-content: center;
+  border-top: 1px solid #a2835538;
+  padding: 16px;
+  gap: 30px;
+}
+.filmNext a:last-child {
+  background: #f2cf93;
+  color: #102727;
+  padding: 6px 19px;
+  border-radius: 4px;
+}
+.projector.expanded,
+.projector:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #020c0e;
+  z-index: 15;
+}
+.projector.expanded .filmCanvas,
+.projector:fullscreen .filmCanvas {
+  width: min(100vw, calc((100dvh - 62px) * 16 / 9));
+}
+.projector.expanded .deck,
+.projector:fullscreen .deck {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+}
+.theatre .spin {
+  animation: spin 1.7s infinite linear;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 700px) {
+  .theatre {
+    justify-content: center;
+    padding: 0 12px 24px;
+    font-size: 14px;
+  }
+  .filmHead {
+    margin-bottom: auto;
+  }
+  .filmFoot {
+    margin-bottom: auto;
+  }
+  .filmHead span {
+    display: none;
+  }
+  .deck {
+    gap: 5px;
+    padding: 3px 4px;
+  }
+  .deck button {
+    width: 34px;
+  }
+  .filmFoot h1 {
+    font-size: 19px;
+  }
+  .filmFoot p {
+    font-size: 12px;
+  }
+  .deck span {
+    font-size: 11px;
+  }
+  .theatre .bigPlay {
+    font-size: 13px;
+    min-height: 38px;
+    padding: 6px 15px;
+  }
+  .theatre .bigPlay svg {
+    width: 16px;
+  }
+  .filmNext {
+    gap: 18px;
+  }
+}

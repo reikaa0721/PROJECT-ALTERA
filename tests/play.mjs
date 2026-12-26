@@ -27,7 +27,7 @@ try {
         n + ' overflow',
       )
     }
-    const response = await p.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
+    const response = await p.goto(url + '/#overview', { waitUntil: 'networkidle', timeout: 60000 })
     assert.equal(response.status(), 200)
     await p.locator('.kpi').first().waitFor()
     assert.equal(await p.locator('.seatWrap circle').count(), 180)

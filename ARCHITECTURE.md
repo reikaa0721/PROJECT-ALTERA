@@ -2,7 +2,7 @@
 
 ## 运行边界
 
-这是一个可独立部署的纯浏览器应用。生产服务器只提供 HTML、JavaScript、CSS、SVG 和 WebP。选民计票、财政推算、新闻生成、存档和 CSV 导出均在设备上运行。世界无需联网 API 或服务端凭证。路由使用井号片段，服务器只需提供根目录的 index.html。以 Chrome、Safari 或 Firefox 的现代版本为目标。
+这是一个可独立部署的纯浏览器应用。生产服务器只提供 HTML、JavaScript、CSS、SVG、WebP 和本地字体。选民计票、财政推算、新闻生成、存档和 CSV 导出均在设备上运行。世界无需联网 API 或服务端凭证。路由使用井号片段，服务器只需提供根目录的 index.html。以 Chrome、Safari 或 Firefox 的现代版本为目标。
 
 | 模块 | 职责和扩展位置 |
 | --- | --- |
@@ -15,6 +15,10 @@
 | src/policies.ts、src/Paths.tsx | 十二项改革的参数、实施时滞、多指标情景图和 CSV |
 | src/chronicle.ts、src/briefing.ts | 危机触发、改革追踪、三家媒体的阅读角度和分季度报告 |
 | src/storage.ts、src/transfer.ts | IndexedDB 活动世界、手动分支、自动备份、文件导入校验及下载 |
+| src/start.tsx、src/Home.tsx | 按哈希切换官网、游戏、影院。官网只读存档摘要，沙盘演示创建临时世界，实际进入游戏才挂载自动保存 |
+| src/Tutorial.tsx、src/Guidebook.tsx | 从现有世界和界面选择推导提示，经 data-coach 标记定位。引导开关、章节和文字偏好保存在浏览器，不改动世界结构 |
+| src/Cinema.tsx、src/film.ts | 共享 0 至 60 秒时间轴，Canvas 绘制可跳转帧，模拟实例与真实进度隔离 |
+| src/score.ts、src/score.worker.ts、tools/render-pv.mjs | 原创程序合成与双声道 PCM、实时音频工作线程、离线逐帧导出 |
 | src/main.tsx、src/locale.ts | 应用外壳、时间控制、权限切换、稳定路由 ID、中文日期和标题 |
 | src/Dashboard.tsx、src/Research.tsx、src/Press.tsx | 总览、地图、新闻、政策实验室、国家志、历届政府、立法和统计档案 |
 | src/PoliticsPage.tsx、src/EconPage.tsx | 国会、竞选开票及经济、财政、央行、人口和外交工作区 |

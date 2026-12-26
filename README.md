@@ -4,7 +4,11 @@
 
 [开始游戏](https://altera-the-republic.vercel.app) · [系统架构](ARCHITECTURE.md) · [选举与宪制](POLITICS.md) · [宏观经济与财政](ECONOMY.md)
 
+[观看《共和国的重量》](https://altera-the-republic.vercel.app/#pv) · [下载 1080p MP4](https://github.com/reikaa0721/PROJECT-ALTERA/releases/download/v1.1.0/ALTERA-1080p.mp4) · [开启分步引导](https://altera-the-republic.vercel.app/#tutorial) · [直接进游戏](https://altera-the-republic.vercel.app/#overview)
+
 ## 第一次执政
+
+首次和回访均从官网进入。已有世界会显示当前季度和「继续游戏」。点右上角「新手引导」，内阁秘书长林澜会跟着当前世界逐步解释行动，直到首次大选及组阁。**引导中的决定会保存到正式进度**，想保留起点时请先手动存档。引导可以随时缩小、跳章或关闭，点击顶部问号可重新开启、查阅十二个部门的手册和常见问题。官网中的地区、席位、住房和开票演示独立于玩家存档。
 
 默认种子 19240618。2026 年第一季度，人口 4532 万。国会 180 席，公民联盟与绿洲党共 94 席，仅比多数门槛多三席。
 
@@ -58,6 +62,8 @@ npm run build
 本地服务运行时可用 Playwright 做交互检查。脚本优先使用 CHROMIUM 指定的可执行文件或 /usr/bin/chromium，其他环境先执行 npx playwright install chromium。
 
 ```sh
+npm run test:premiere
+npm run test:tutorial
 npm run test:ui
 npm run test:revisions
 npm run test:widths
@@ -66,6 +72,21 @@ npm run test:journeys
 ```
 
 设置 URL 环境变量可对已部署的同一版本运行这些测试。脚本使用独立的无痕浏览器上下文。
+
+## 重新渲染宣传片
+
+网页按需运行 Canvas 时间轴，音频在 Web Worker 中合成，播放时由 Web Audio 定时。首次观看可能要等待数秒。点画面可以暂停，拖动进度条可以定位。浏览器限制声音时可手动点播放，或使用带声音的 MP4。
+
+在具备中文衬线字体（建议 Noto Serif CJK SC）、Chromium 和 FFmpeg（含 libx264 及 AAC 编码器）的开发环境中，执行以下命令。
+
+```sh
+npm ci
+npm run render:pv
+```
+
+输出 `captures/ALTERA-1080p.mp4`，60 秒、1920 × 1080、30 fps、48 kHz 立体声。默认使用本地 Chromium 或 Playwright 浏览器，也可设置 CHROMIUM 与 RENDER_DIR。支持 `-- --video-only` 和 `-- --audio-only` 分别渲染视频轨、基于现有 video.mp4 重新混音封装。视频不进入 Vercel 构建。更换公开下载版本时同时更新播放器与本页的 GitHub Release 链接。
+
+官网海岸线和省界来自游戏地图。执行 `python tools/relief.py` 可用 NumPy、SciPy 和 Pillow 从几何数据重新生成地形和夜间灯光。地图高程仅用于表现地貌。站名字体 Cinzel 的 OFL 许可随站点发布。
 
 ## 部署与维护
 

@@ -90,7 +90,7 @@ function Spark({ color, values, index }: { color: string; values: number[]; inde
 function KPIs({ g, go }: UI) {
   const { charts } = useColors()
   return (
-    <div className="kpis">
+    <div className="kpis" data-coach="kpis">
       {metrics.map(([key, label, Icon, link, base], i) => {
         const color = charts[i]
         const v = g.e[key] / (i ? 1 : 10000)
@@ -193,7 +193,7 @@ export function Geography({ g, go, page }: UI) {
             )}
           </div>
         </div>
-        <div className="mapSlot">
+        <div className="mapSlot" data-coach="map" data-lesson-state={big ? `map-${i}` : undefined}>
           <Atlas
             values={values}
             selected={selected}
@@ -314,7 +314,7 @@ function Parliament({ g, go }: UI) {
           </button>
         ))}
       </div>
-      <button className="coalition" onClick={() => go('国会政治')}>
+      <button data-coach="coalition" className="coalition" onClick={() => go('国会政治')}>
         <ShieldCheck size={16} />
         {p.forming ? '看守政府' : '执政联盟'} <b>{coalitionSeats(p)} 席</b>
         <span>多数门槛 {majority(p)} 席</span>
@@ -424,7 +424,7 @@ export function Task({ g, open, go }: UI) {
         <span className="tag">{tasks.length} 项</span>
       </div>
       {tasks.map(({ name, icon: Icon, action, status }, i) => (
-        <button key={i} className="agenda" onClick={action}>
+        <button key={i} data-coach="agenda" className="agenda" onClick={action}>
           <span className={'iconTile t' + (i % 3)}>
             <Icon size={18} />
           </span>

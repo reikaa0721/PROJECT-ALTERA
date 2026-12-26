@@ -614,3 +614,25 @@ body:has(.expanded .shade) {
     flex-basis: 100%;
   }
 }
+.handbook h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.handbook details {
+  border-top: 1px solid var(--line);
+}
+.handbook summary {
+  cursor: pointer;
+  padding: 12px 3px;
+  font-weight: 550;
+}
+.handbook details[open] summary {
+  color: var(--blue);
+}
+.handbook details[open] {
+  padding-bottom: 14px;
+}
+.handbook details p {
+  margin-bottom: 7px;
+}

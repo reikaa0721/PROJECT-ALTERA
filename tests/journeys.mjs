@@ -13,7 +13,7 @@ try {
     p.on('pageerror', (error) => problems.push(error.message))
     const button = (name) => p.getByRole('button', { name, exact: true }).first()
     const click = (name) => button(name).click()
-    await p.goto(base, { waitUntil: 'networkidle', timeout: 60000 })
+    await p.goto(base + '/#overview', { waitUntil: 'networkidle', timeout: 60000 })
     if (width < 1025) {
       await click('打开菜单')
       await p.keyboard.press('Escape')
