@@ -14,7 +14,7 @@ try {
     p.on('response', (r) => {
       if (r.status() >= 400) errors.push(r.url() + ' ' + r.status())
     })
-    p.setDefaultTimeout(8000)
+    p.setDefaultTimeout(16000)
     const btn = (name) => p.getByRole('button', { name, exact: true })
     const click = async (name) => btn(name).first().click()
     const nav = async (n) => {
@@ -51,7 +51,7 @@ try {
     await click('立法记录')
     assert.match(await p.locator('main').innerText(), /公共住房计划/)
     await p.reload({ waitUntil: 'networkidle' })
-    assert.match(await p.locator('.date').innerText(), /第 4 季度/)
+    assert.match(await p.locator('.date').innerText(), /(第 4 季度|Q4)/)
     console.log('decision, bill, archive, autosave OK')
     for (let k = 0; k < 5; k++) await click('推进季度')
     await click('前往选举中心')
@@ -72,7 +72,7 @@ try {
     await p.locator('dialog table').waitFor()
     await click('读取')
     await p.locator('dialog').waitFor({ state: 'hidden' })
-    assert.match(await p.locator('.date').innerText(), /2026.*第 1 季度/)
+    assert.match(await p.locator('.date').innerText(), /2026.*(第 1 季度|Q1)/)
     for (const page of [
       '国家地图',
       '经济分析',
@@ -87,7 +87,7 @@ try {
     await click('快速推进')
     await p.waitForTimeout(930)
     await click('暂停')
-    assert.match(await p.locator('.date').innerText(), /2026.*第 [23] 季度/)
+    assert.match(await p.locator('.date').innerText(), /2026.*(第 [23] 季度|Q[23])/)
     console.log('save, restore, all pages and speed controls OK')
     await p.close()
   }

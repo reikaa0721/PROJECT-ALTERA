@@ -1,8 +1,11 @@
+import { Checkpoints } from './Checkpoints'
 import { paths, zhCN } from './locale'
+import { Press } from './Press'
 import { Future } from './Future'
 import './style.css'
 import { serialize, parseArchive, download } from './transfer'
 import { useEffect, useState, useRef } from 'react'
+import './layout.css'
 import { createRoot } from 'react-dom/client'
 import {
   Archive as Box,
@@ -31,19 +34,18 @@ import {
   Wallet,
   X,
   Building2,
-  Trash2,
   PanelLeftClose,
   PanelLeftOpen,
   UserRound,
 } from 'lucide-react'
 import { create, date, issues, step, log } from './game'
 import { modes, type Game } from './types'
-import { Dashboard, Geography, Feed, Issue } from './Dashboard'
-import { Archive, Country, Article, Lab, Compare } from './Research'
+import { Dashboard, Geography, Issue } from './Dashboard'
+import { Archive, Country, Article, Lab } from './Research'
 import { PoliticsPage } from './PoliticsPage'
 import { EconPage } from './EconPage'
 import { controlled, parties, hasControl } from './politics'
-import { autosave, restore, save, slots, remove, type Slot } from './storage'
+import { autosave, restore, save, slots, type Slot } from './storage'
 
 const navigation = [
   ['国家事务', ['国家总览', LayoutDashboard], ['国家地图', Map], ['国会政治', Landmark], ['选举中心', Vote]],
@@ -68,6 +70,7 @@ const descriptions = [
   '由各机构自行决策。可随时暂停、查看档案和推演政策。',
 ]
 function Setup({ g, update, restart }: { g: Game; update: (g: Game) => void; restart: (g: Game) => void }) {
+  const [textSize, sizeChange] = useState(Number(document.documentElement.classList.contains('readable')))
   const [mode, set] = useState(g.mode),
     [player, pick] = useState(g.player),
     [seed, change] = useState(String(g.seed))
@@ -76,6 +79,29 @@ function Setup({ g, update, restart }: { g: Game; update: (g: Game) => void; res
     [rating, setRating] = useState(g.p.ratings)
   return (
     <div className="stack">
+      <div className="between">
+        <h3>文字大小</h3>
+        <div className="tabs">
+          {['标准', '大号'].map((size, i) => (
+            <button
+              key={size}
+              onClick={() => {
+                document.documentElement.classList.toggle('readable', !!i)
+                sizeChange(i)
+                try {
+                  localStorage.setItem('altera-text', String(i))
+                } catch {
+                  /* session only */
+                }
+              }}
+              aria-pressed={i === textSize}
+              className={i === textSize ? 'active' : ''}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </div>
       <h3>选择身份</h3>
       <div className="tabs">
         {modes.map((m) => (
@@ -182,9 +208,7 @@ function Saves({
   toast: (msg: string) => void
 }) {
   const [list, set] = useState<Slot[]>([]),
-    [name, change] = useState(''),
-    [selected, select] = useState<Slot>(),
-    [del, ask] = useState('')
+    [name, change] = useState('')
   const [error, fail] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const refresh = () =>
@@ -199,6 +223,7 @@ function Saves({
       <p>游戏在此浏览器自动保存。创建独立存档后可从同一季度尝试不同方案。</p>
       <div className="flex">
         <input
+          aria-label="新存档名称"
           placeholder={date(g.q) + ' · ' + g.mode}
           maxLength={30}
           value={name}
@@ -255,42 +280,7 @@ function Saves({
           {error}
         </p>
       )}
-      {list.map((s) => (
-        <div key={s.id} className="slot">
-          <span>
-            <b>{s.name}</b>
-            <small>
-              {date(s.g.q)} · {s.g.mode} · {new Date(s.at).toLocaleString('zh-CN')}
-            </small>
-          </span>
-          <button className="link" onClick={() => select(selected === s ? undefined : s)}>
-            {selected === s ? '收起' : '比较'}
-          </button>
-          <button className="btn" onClick={() => load(structuredClone(s.g))}>
-            读取
-          </button>
-          <button
-            aria-label="删除存档"
-            className="icon"
-            onClick={async () => {
-              if (del !== s.id) ask(s.id)
-              else {
-                await remove(s)
-                select(undefined)
-                refresh()
-              }
-            }}
-          >
-            {del === s.id ? '确认删除' : <Trash2 size={16} />}
-          </button>
-        </div>
-      ))}
-      {selected && (
-        <>
-          <h3>当前进度与「{selected.name}」</h3>
-          <Compare a={g} b={selected.g} first="当前" second="存档" />
-        </>
-      )}
+      <Checkpoints list={list} g={g} load={load} refresh={refresh} fail={fail} />
       <small className="muted">
         读取前自动备份当前进度。世界种子 {g.seed} · 模型 v{g.version}
       </small>
@@ -331,6 +321,26 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
     [seen, read] = useState(0),
     [session, reset] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
+  const nav = useRef<HTMLElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!drawer) return
+    const wide = window.matchMedia('(min-width:1025px)')
+    const close = () => {
+      menu(false)
+      trigger.current?.focus()
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close()
+    }
+    nav.current?.querySelector<HTMLButtonElement>('[aria-current]')?.focus()
+    document.addEventListener('keydown', escape)
+    wide.addEventListener('change', close)
+    return () => {
+      document.removeEventListener('keydown', escape)
+      wide.removeEventListener('change', close)
+    }
+  }, [drawer])
   function open(s: string) {
     run(0)
     menu(false)
@@ -341,6 +351,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
     const hash = '#' + paths[pages.indexOf(s)]
     if (location.hash !== hash) history.pushState(null, '', hash)
     setPage(s)
+    if (drawer) requestAnimationFrame(() => document.querySelector('main')?.focus({ preventScroll: true }))
     show('')
     menu(false)
     window.scrollTo(0, 0)
@@ -409,7 +420,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
   }, [g])
   async function load(w: Game) {
     try {
-      await save('自动备份 · ' + date(g.q), g)
+      await save('自动备份 · ' + date(g.q), g, true)
       apply(w)
       reset((n) => n + 1)
       go('国家总览')
@@ -446,7 +457,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
   return (
     <div className={'app' + (slim ? ' slim' : '') + (drawer ? ' expanded' : '')}>
       {drawer && <button className="shade" onClick={() => menu(false)} aria-label="收起菜单" />}
-      <aside>
+      <aside id="navigation" ref={nav} aria-label="部门导航">
         <button className="brand" onClick={() => go('国家总览')}>
           <img width="39" src="/logo.svg" alt="Altera" />
           <span>
@@ -458,7 +469,13 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
             <div key={group}>
               <small>{group}</small>
               {items.map(([s, Icon]) => (
-                <button key={s} title={s} className={s === page ? 'active' : ''} onClick={() => go(s)}>
+                <button
+                  key={s}
+                  title={s}
+                  aria-current={s === page ? 'page' : undefined}
+                  className={s === page ? 'active' : ''}
+                  onClick={() => go(s)}
+                >
                   <Icon />
                   <span>{s}</span>
                 </button>
@@ -485,9 +502,19 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
           <ChevronRight size={16} />
         </button>
       </aside>
-      <div className="workspace">
+      <div className="workspace" inert={drawer}>
         <header>
-          <button className="icon hamburger" onClick={() => menu(true)} aria-label="打开菜单">
+          <button
+            className="icon hamburger"
+            ref={trigger}
+            aria-controls="navigation"
+            aria-expanded={drawer}
+            onClick={() => {
+              menu(true)
+              run(0)
+            }}
+            aria-label="打开菜单"
+          >
             <Menu />
           </button>
           <button className="icon sidebarToggle" onClick={() => collapse(!slim)} aria-label="切换侧栏">
@@ -504,7 +531,10 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
           <div className="controls">
             <button title="长期托管" className="date" onClick={() => open('长期托管')}>
               <CalendarDays size={17} />
-              {date(g.q)}
+              <span className="dateFull">{date(g.q)}</span>
+              <span className="dateShort">
+                {2026 + Math.floor(g.q / 4)} Q{(g.q % 4) + 1}
+              </span>
               <ChevronDown size={13} />
             </button>
             <div className="player">
@@ -539,7 +569,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
             </button>
           </div>
         </header>
-        <main>
+        <main id="main" tabIndex={-1}>
           <div className="title">
             <h1>{page}</h1>
             <div className="flex">
@@ -558,7 +588,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
             ) : page === '国家地图' ? (
               <Geography {...props} />
             ) : page === '新闻中心' ? (
-              <Feed {...props} />
+              <Press {...props} />
             ) : page === '历史档案' ? (
               <Archive {...props} />
             ) : page === '政策实验室' ? (
@@ -638,6 +668,11 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
   )
 }
 async function boot() {
+  try {
+    document.documentElement.classList.toggle('readable', localStorage.getItem('altera-text') === '1')
+  } catch {
+    /* session only */
+  }
   let initial = create(),
     local = true
   try {

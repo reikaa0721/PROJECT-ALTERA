@@ -1,5 +1,5 @@
 .pol-root {
-  --pol-line: #e3e9f2;
+  --pol-line: var(--line);
   font-size: 14px;
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
@@ -371,4 +371,170 @@
 }
 .pol-table.pol-history {
   max-height: 225px;
+}
+.pol-anchor {
+  scroll-margin-top: calc(var(--top, 70px) + var(--gap) + 24px);
+}
+.pol-anchor:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+.pol-night {
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1.8fr) minmax(308px, 1fr);
+}
+.pol-night .pol-stack {
+  gap: 12px;
+}
+.pol-night .pol-stack.pol-tight {
+  gap: 8px;
+}
+.pol-district-vote {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  grid-template-columns: 98px auto 65px 50px;
+  font-size: 13px;
+}
+.pol-district-vote > span:not(.pol-badge),
+.pol-district-vote > b {
+  text-align: right;
+}
+.pol-local-kpi p,
+.pol-voters p,
+.pol-swing {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.pol-voters .pol-row {
+  margin-top: 6px;
+}
+.pol-voters p {
+  margin-block: 8px;
+}
+.pol-swing {
+  color: var(--muted);
+}
+.pol-night .link {
+  justify-content: flex-start;
+  min-height: 32px;
+}
+.pol-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(3, max-content);
+  gap: 10px;
+}
+.pol-filters input {
+  width: 100%;
+}
+.pol-race-columns {
+  display: grid;
+  grid-template-columns: minmax(100px, 1.1fr) minmax(160px, 1.5fr) repeat(3, 1fr) 20px;
+  align-items: center;
+  text-align: right;
+  gap: 12px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  font-size: 13px;
+  width: 100%;
+  white-space: normal;
+  border-bottom: 1px solid var(--line);
+}
+.pol-race-columns span:first-child,
+.pol-race-columns span:nth-child(2) {
+  text-align: left;
+}
+.pol-race-columns > svg {
+  color: var(--muted);
+}
+.pol-race-columns em {
+  display: none;
+}
+.pol-race-columns small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pol-race-columns span:first-child small {
+  color: var(--blue);
+}
+.pol-col-names {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+}
+button.pol-race-columns:hover,
+button.pol-race-columns[aria-pressed='true'] {
+  background: #edf3ff;
+}
+button.pol-race-columns[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--blue);
+}
+@container (max-width:780px) {
+  .pol-night {
+    grid-template-columns: 1fr;
+  }
+  .pol-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pol-filters input {
+    grid-column: 1/-1;
+  }
+  .pol-filters > * {
+    min-height: 40px;
+  }
+  .pol-race-columns {
+    grid-template-columns: 1fr 1fr auto;
+    gap: 5px;
+    padding: 12px 8px;
+  }
+  .pol-race-columns em {
+    display: inline;
+    color: var(--muted);
+    font-style: normal;
+  }
+  .pol-race-columns > span:first-child {
+    grid-area: 1/1;
+  }
+  .pol-race-columns > span:nth-child(2) {
+    grid-area: 1/2/2/4;
+    text-align: right;
+  }
+  .pol-race-columns > span:nth-child(3) {
+    text-align: left;
+  }
+  .pol-race-columns > span:nth-child(4) {
+    text-align: center;
+  }
+  .pol-col-names,
+  .pol-race-columns > svg {
+    display: none;
+  }
+}
+@container (max-width:460px) {
+  .pol-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pol-filters input {
+    grid-column: 1;
+  }
+  .pol-anchor {
+    scroll-margin-top: 120px;
+  }
+  .pol-filters select,
+  .pol-filters input[type='search'] {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .pol-root .pol-filters input[type='search'] {
+    padding: 6px;
+  }
+  .pol-district-vote {
+    grid-template-columns: 91px auto 59px 44px;
+    font-size: 12px;
+  }
+  .pol-race-columns {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
 }

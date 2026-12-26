@@ -69,3 +69,13 @@ test('40-quarter delegation matches uninterrupted observation without replacing 
   assert.ok(new Set(branch.p.governments.map((row) => row.pm)).size >= 3)
   assert.throws(() => delegate(before, 101))
 })
+import { briefing } from '../src/briefing'
+test('quarterly report preserves past figures and excludes future laws', () => {
+  const g = create(24, '观察者')
+  const original = briefing(g, 0)
+  const future = delegate(g, 40)
+  assert.deepEqual(briefing(future, 0).economy, original.economy)
+  assert.deepEqual(briefing(future, 0).implementation, [])
+  assert.match(briefing(future, 8).government, /投票率/)
+  for (let i = 1; i <= 40; i++) assert.ok(briefing(future, i).headlines.every(({ n }) => n.q === i))
+})

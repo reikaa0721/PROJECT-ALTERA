@@ -167,3 +167,63 @@ test('static plan includes statutory additions and both effective and new borrow
     p = fiscalPath(g, b, 1)
   close(p[1].cash - a[1].cash, 30)
 })
+
+import { capacityGrowth, growthPath, growthCsv, industryCsv } from '../src/econGrowth'
+
+test('real GDP growth reconciles expenditure and industry contributions across quarterly and annual histories', () => {
+  const g = create(24, '观察者')
+  for (let i = 0; i < 40; i++) step(g)
+  const initial = JSON.stringify(g)
+  for (const lag of [1, 4] as const) {
+    const spending = growthPath(g.history, lag, 'demand')
+    const sectors = growthPath(g.history, lag, 'industry')
+    assert.equal(spending.length, 41 - lag)
+    assert.equal(sectors.length, spending.length)
+    spending.forEach((entry, i) => {
+      const e = g.history[entry.q],
+        before = g.history[entry.q - lag]
+      if (lag === 4) close(entry.growth, e.growth)
+      close(sum(entry.parts.map((p) => p.contribution)), entry.growth)
+      close(sum(entry.parts.map((p) => p.change)), e.real - before.real)
+      close(sum(sectors[i].parts.map((p) => p.contribution)), entry.growth)
+      close(
+        entry.parts[4].contribution,
+        ((before.imports / before.deflator - e.imports / e.deflator) * 10000) / before.real,
+      )
+      close(sum(sectors[i].parts.map((p) => p.value)), e.real)
+      sectors[i].parts.forEach((_, j) => {
+        const parts = capacityGrowth(before, e, j)
+        close(parts.growth, parts.capital + parts.labor + parts.productivity)
+      })
+    })
+    assert.equal(growthCsv(sectors, lag).trim().split('\r\n').length, 1 + sectors.length * 9)
+    assert.equal(growthCsv(spending, lag).trim().split('\r\n').length, 1 + spending.length * 5)
+  }
+  const csv = industryCsv(g.history, 2, 4).trim().split('\r\n')
+  assert.equal(csv.length, 42)
+  assert.equal(csv[1].split(',')[5], '')
+  assert.equal(csv[5].split(',')[5], '2026 Q1')
+  assert.equal(initial, JSON.stringify(g))
+})
+
+test('growth reports omit imputed history, price-only changes have zero real contribution', () => {
+  const g = create()
+  const h = structuredClone(g.e)
+  for (const key of [
+    'imports',
+    'exports',
+    'consumption',
+    'government',
+    'investment',
+    'gdp',
+    'deflator',
+  ] as const)
+    h[key] *= 1.11
+  h.industries.forEach((s) => (s.output *= 1.11))
+  for (const basis of ['industry', 'demand'] as const) {
+    assert.deepEqual(growthPath([g.e, h], 4, basis), [])
+    growthPath([g.e, h], 1, basis)[0].parts.forEach((p) => close(p.contribution, 0))
+  }
+  const c = capacityGrowth(g.e, h, 2)
+  close(c.capital + c.labor + c.productivity, c.growth)
+})

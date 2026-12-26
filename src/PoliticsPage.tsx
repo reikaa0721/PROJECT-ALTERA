@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Landmark,
   Leaf,
@@ -24,6 +24,11 @@ import { date, log, billFor, available } from './game'
 import { policies } from './policies'
 import type { PageProps } from './types'
 import {
+  type Election,
+  type DistrictQuery,
+  districtRows,
+  districtReport,
+  initialQuery,
   localLeader,
   ministerCandidates,
   appoint,
@@ -1151,11 +1156,123 @@ function ElectionLaw({ g, act }: PageProps) {
   )
 }
 
+const delta = (v: number) => (v > 0 ? '+' : '') + v.toFixed(1)
+const pageSize = 12
+function DistrictDetails({
+  result,
+  prior,
+  id,
+  g,
+}: {
+  result: Election
+  prior?: Election
+  id: number
+  g: PageProps['g']
+}) {
+  const {
+    d,
+    runner,
+    turnout,
+    turnoutDelta,
+    ballots,
+    nominees,
+    firstShare,
+    shareDelta,
+    marginVotes,
+    changed,
+  } = districtReport(result, id, prior)
+  const [first, setFirst] = useState(false)
+  const votes = first ? d.votes : (d.runoff ?? d.votes)
+  const previous = prior?.districts[id]
+  const local = constituency(g.seed, id, g.history[result.q]?.regional)
+  const candidateIndex = Number(d.member === candidate(id, d.winner, 1))
+  return (
+    <>
+      <div className="pol-local-kpi">
+        <strong>{result.system === 1 ? result.names[d.winner] + ' 票数第一' : d.member + ' 当选'}</strong>
+        <p>
+          领先{result.names[runner]} {marginVotes.toLocaleString()} 票 · {d.margin.toFixed(2)} 个百分点
+        </p>
+        <p>
+          投票率 {pct(turnout)}
+          {turnoutDelta === undefined ? '' : '（' + delta(turnoutDelta) + ' 点）'} · 登记{' '}
+          {d.eligible.toLocaleString()} 人
+        </p>
+      </div>
+      {d.runoff && (
+        <div className="tabs">
+          <button className={first ? '' : 'active'} onClick={() => setFirst(false)}>
+            决选
+          </button>
+          <button className={first ? 'active' : ''} onClick={() => setFirst(true)}>
+            首轮
+          </button>
+        </div>
+      )}
+      <div className="pol-stack pol-tight">
+        {votes.map((v, i) => (
+          <div className="pol-district-vote" key={i}>
+            <Badge names={result.names} id={i} />
+            <Meter value={(v * 100) / ballots} color={parties[i].color} />
+            <span>{v.toLocaleString()}</span>
+            <b>{pct((v * 100) / ballots)}</b>
+          </div>
+        ))}
+      </div>
+      {previous && prior && shareDelta && (
+        <p className="pol-swing">
+          {changed ? '领先党变化' : '领先党延续'} · {prior.names[previous.winner]} → {result.names[d.winner]}
+          。{result.names[d.winner]}首轮得票率 {pct(firstShare[d.winner])}，较对照届{' '}
+          {delta(shareDelta[d.winner])} 个百分点。
+        </p>
+      )}
+      <details className="pol-voters">
+        <summary>选民构成与候选人</summary>
+        <p>
+          城镇人口 {pct(local.urban)}，产业工人 {pct(local.workers)}，高等教育 {pct(local.education)}，老年人{' '}
+          {pct(local.old)}。这些特征影响各党的议题吸引力，教育与年龄也影响投票率。
+        </p>
+        {result.system === 1 ? (
+          <p>该届按全国党票分配名单席，本区得票第一不产生直选议席。</p>
+        ) : (
+          <p>
+            {d.member}声望为 {fame(g.seed, id, d.winner, candidateIndex)}，超过 60
+            会提高该党在本区的得票倾向。
+          </p>
+        )}
+        {d.runoff && <p>首轮无人过半。被淘汰政党的选票按五维理念距离转向两位决选候选人。</p>}
+        {nominees.map(
+          (name, i) =>
+            name && (
+              <div key={i} className="pol-row">
+                <Badge id={i} names={result.names} />
+                <span>{name}</span>
+              </div>
+            ),
+        )}
+      </details>
+    </>
+  )
+}
 function ElectionNight({ g }: PageProps) {
   const p = g.p
   const [idx, choose] = useState(p.elections.length - 1)
   const result = p.elections[idx] ?? p.elections.at(-1)!
-  const previous = p.elections[idx - 1]
+  const [baseline, compare] = useState(idx - 1)
+  const previous = p.elections[baseline]
+  const [query, change] = useState<DistrictQuery>(initialQuery)
+  const [page, setPage] = useState(0)
+  const [atlasVersion, resetAtlas] = useState(0)
+  const mapRef = useRef<HTMLDivElement>(null),
+    resultsRef = useRef<HTMLDivElement>(null)
+  function filter(fields: Partial<DistrictQuery>) {
+    change({ ...query, ...fields })
+    setPage(0)
+  }
+  function focus(node: HTMLDivElement | null) {
+    node?.focus({ preventScroll: true })
+    node?.scrollIntoView({ block: 'start' })
+  }
   const [count, setCount] = useState(result.q === g.q ? 0 : 96)
   const [playing, setPlaying] = useState(result.q === g.q)
   const [id, select] = useState(0)
@@ -1170,6 +1287,21 @@ function ElectionNight({ g }: PageProps) {
   const reported = result.districts.slice(0, count)
   const { seats, votes, list, direct, turnout } = countBallots(result.system, result.threshold, reported)
   const d = reported[id]
+  const rows = useMemo(() => districtRows(result, previous, count, query), [result, previous, count, query])
+  const currentPage = Math.max(0, Math.min(page, Math.ceil(rows.length / pageSize) - 1))
+  function locate(next: number, fromMap: boolean) {
+    select(next)
+    const index = rows.findIndex((row) => row.d.id === next)
+    if (fromMap && index === -1 && next < count) {
+      filter({ ...initialQuery, sort: 'id' })
+      setPage(Math.floor(next / pageSize))
+    } else if (index >= 0) setPage(Math.floor(index / pageSize))
+    if (!fromMap) {
+      setPlaying(false)
+      resetAtlas((v) => v + 1)
+      focus(mapRef.current)
+    }
+  }
   const total = sum(votes)
   return (
     <div className="pol-stack">
@@ -1186,6 +1318,8 @@ function ElectionNight({ g }: PageProps) {
             aria-label="选举届次"
             onChange={(e) => {
               choose(+e.target.value)
+              compare(+e.target.value - 1)
+              filter(initialQuery)
               setCount(96)
               setPlaying(false)
             }}
@@ -1196,6 +1330,25 @@ function ElectionNight({ g }: PageProps) {
               </option>
             ))}
           </select>
+          {idx > 0 && (
+            <label className="pol-flex">
+              对照届
+              <select
+                value={baseline}
+                aria-label="对照届次"
+                onChange={(e) => {
+                  compare(+e.target.value)
+                  setPage(0)
+                }}
+              >
+                {p.elections.slice(0, idx).map((r, i) => (
+                  <option key={i} value={i}>
+                    {date(r.q)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
         <div className="pol-flex">
           <button
@@ -1234,7 +1387,7 @@ function ElectionNight({ g }: PageProps) {
             有效票 <b>{total.toLocaleString()}</b>
           </span>
         </div>
-        <div className="pol-hall pol-night">
+        <div className="pol-hall pol-night pol-anchor" tabIndex={-1} ref={mapRef}>
           <div className="pol-map">
             <Atlas
               districts
@@ -1243,7 +1396,8 @@ function ElectionNight({ g }: PageProps) {
               formatValue={(v, i) =>
                 i < count ? result.names[result.districts[i].winner] + ' +' + v.toFixed(1) : '等待开票'
               }
-              onSelect={select}
+              key={atlasVersion}
+              onSelect={(next) => locate(next, true)}
               selected={id}
             />
           </div>
@@ -1255,24 +1409,13 @@ function ElectionNight({ g }: PageProps) {
               </span>
             </div>
             {d ? (
-              <>
-                {result.system !== 1 && (
-                  <b>
-                    {d.member} 当选　·　领先 {d.margin.toFixed(1)} 点
-                  </b>
-                )}
-                {(d.runoff ?? d.votes).map((v, i) => (
-                  <div className="pol-row" key={i}>
-                    <Badge names={result.names} id={i} />
-                    <span>
-                      {v.toLocaleString()}　<b>{pct((v / sum(d.votes)) * 100)}</b>
-                    </span>
-                  </div>
-                ))}
-              </>
+              <DistrictDetails key={result.q + '-' + id} result={result} prior={previous} id={id} g={g} />
             ) : (
               <p className="muted">选择地图上的已开票选区可查看结果。</p>
             )}
+            <button className="link" onClick={() => focus(resultsRef.current)}>
+              查找选区与候选人 <ChevronRight size={15} />
+            </button>
           </div>
         </div>
         <div className="pol-table">
@@ -1285,7 +1428,7 @@ function ElectionNight({ g }: PageProps) {
                 <th>直选</th>
                 <th>名单</th>
                 <th>席位</th>
-                <th>较上届</th>
+                <th>较对照届</th>
               </tr>
             </thead>
             <tbody>
@@ -1301,40 +1444,179 @@ function ElectionNight({ g }: PageProps) {
                   <td>
                     <b>{seats[i]}</b>
                   </td>
-                  <td>{previous ? signed(seats[i] - previous.seats[i]) : '—'}</td>
+                  <td>{previous && count === 96 ? signed(seats[i] - previous.seats[i]) : '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="muted">
-          开票回放按选区编号顺序进行。开票期间名单席以已报选票暂估，双轮制全国得票使用第一轮数据。
+          开票期间名单席按已报选票暂估，全国席位变化在全部开票后显示。双轮制全国得票采用首轮数据。
         </p>
       </div>
-      <div className="card pol-stack">
-        <h2>摇摆选区 · 最小领先幅度</h2>
-        <div className="pol-twocol">
-          {[...reported]
-            .sort((a, b) => a.margin - b.margin)
-            .slice(0, 8)
-            .map((x) => {
-              const prior = previous?.districts[x.id]
+      <div className="card pol-stack pol-anchor" ref={resultsRef} tabIndex={-1}>
+        <div className="pol-row">
+          <h2>
+            选区检索{' '}
+            <span className="pol-tag">
+              {rows.length} / {count} 区
+            </span>
+          </h2>
+          <button
+            className="link"
+            disabled={Object.keys(initialQuery).every(
+              (key) => query[key as keyof DistrictQuery] === initialQuery[key as keyof DistrictQuery],
+            )}
+            onClick={() => filter(initialQuery)}
+          >
+            重置筛选
+          </button>
+        </div>
+        <div className="pol-filters">
+          <input
+            type="search"
+            aria-label="查找选区或候选人"
+            placeholder="搜索选区或候选人"
+            value={query.query}
+            onChange={(e) => filter({ query: e.target.value })}
+          />
+          <select
+            aria-label="选区所属地区"
+            value={query.region}
+            onChange={(e) => filter({ region: +e.target.value })}
+          >
+            <option value={-1}>全部地区</option>
+            {regions.map((r, i) => (
+              <option key={i} value={i}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="领先党团"
+            value={query.winner}
+            onChange={(e) => filter({ winner: +e.target.value })}
+          >
+            <option value={-1}>全部领先党</option>
+            {result.names.map((n, i) => (
+              <option key={i} value={i}>
+                {n}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="选区排序"
+            value={query.sort}
+            onChange={(e) => filter({ sort: e.target.value as DistrictQuery['sort'] })}
+          >
+            <option value="margin">领先幅度最小</option>
+            <option value="votes">票差最小</option>
+            <option value="turnout">投票率最高</option>
+            <option value="id">按选区编号</option>
+          </select>
+        </div>
+        <div className="tabs">
+          {(['all', 'close', 'change', 'runoff'] as const).map(
+            (v, i) =>
+              (v !== 'runoff' || result.system === 3) && (
+                <button
+                  key={v}
+                  className={query.filter === v ? 'active' : ''}
+                  aria-pressed={query.filter === v}
+                  disabled={v === 'change' && !previous}
+                  onClick={() => filter({ filter: v })}
+                >
+                  {['全部选区', '领先 ≤ 5 点', '领先党变化', '进入决选'][i]}
+                </button>
+              ),
+          )}
+        </div>
+        <p className="muted">
+          点选记录可定位地图。领先幅度按最终轮计算。
+          {previous ? '对照 ' + date(previous.q) + ' 的同一选区。' : '首届档案尚无可比届次。'}
+          {!result.nominationCodes ? '旧存档仅保留领先候选人姓名。' : ''}
+        </p>
+        {rows.length ? (
+          <div className="pol-races">
+            <div className="pol-race-columns pol-col-names">
+              <span>选区</span>
+              <span>领先党 · 候选人</span>
+              <span>投票率</span>
+              <span>票差</span>
+              <span>领先幅度</span>
+              <span />
+            </div>
+            {rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((row) => {
+              const x = row.d
+              const match =
+                query.query &&
+                row.nominees.find(
+                  (n) => n && n.replace(/[·・.\s]/g, '').includes(query.query.replace(/[·・.\s]/g, '')),
+                )
               return (
                 <button
+                  className="pol-race-columns"
                   key={x.id}
-                  className={'pol-choice ' + (x.id === id ? 'chosen' : '')}
-                  onClick={() => select(x.id)}
+                  aria-pressed={x.id === id}
+                  onClick={() => locate(x.id, false)}
                 >
-                  <b>{districtName(x.id)}</b>
-                  <Badge id={x.winner} names={result.names} />
                   <span>
-                    {prior && prior.winner !== x.winner ? '易手 · ' : ''}+{x.margin.toFixed(2)}
+                    <b>{districtName(x.id)}</b>
+                    {row.changed && <small>领先党变化</small>}
                   </span>
-                  <ChevronRight size={14} />
+                  <span>
+                    <Badge names={result.names} id={x.winner} />
+                    <small>
+                      {x.member}
+                      {match && match !== x.member ? ' · 另有 ' + match : ''}
+                    </small>
+                  </span>
+                  <span>
+                    <em>投票率 </em>
+                    {pct(row.turnout)}
+                  </span>
+                  <span>
+                    <em>票差 </em>
+                    {row.marginVotes.toLocaleString()}
+                  </span>
+                  <span>
+                    <b>{x.margin.toFixed(2)} 点</b>
+                  </span>
+                  <ChevronRight size={15} />
                 </button>
               )
             })}
-        </div>
+          </div>
+        ) : (
+          <p className="pol-tip">{count ? '没有符合条件的已开票选区。' : '正在等待第一批结果。'}</p>
+        )}
+        {rows.length > pageSize && (
+          <div className="pol-row">
+            <button
+              className="btn"
+              disabled={!currentPage}
+              onClick={() => {
+                setPage(currentPage - 1)
+                focus(resultsRef.current)
+              }}
+            >
+              上一页
+            </button>
+            <span>
+              {currentPage + 1} / {Math.ceil(rows.length / pageSize)}
+            </span>
+            <button
+              className="btn"
+              disabled={(currentPage + 1) * pageSize >= rows.length}
+              onClick={() => {
+                setPage(currentPage + 1)
+                focus(resultsRef.current)
+              }}
+            >
+              下一页
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

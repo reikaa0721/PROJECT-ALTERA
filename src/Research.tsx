@@ -15,7 +15,7 @@ export function Compare({ a, b, first, second }: { a: Game; b: Game; first: stri
   const x = stats(a),
     y = stats(b)
   return (
-    <div className="overflow">
+    <div className="overflow comparison">
       <table>
         <thead>
           <tr>
@@ -86,7 +86,12 @@ export function Lab({ g, act, go }: UI) {
         </h2>
         <div className="policyList">
           {policies.map((q, k) => (
-            <button className={i === k ? 'chosen' : ''} key={q.id} onClick={() => choose(k)}>
+            <button
+              aria-pressed={i === k}
+              className={i === k ? 'chosen' : ''}
+              key={q.id}
+              onClick={() => choose(k)}
+            >
               {q.name} <small>{state(k)}</small>
               <ChevronRight size={15} />
             </button>
@@ -267,7 +272,7 @@ export function Archive({ g, go }: UI) {
         </>
       )}
       {tab === 3 && (
-        <div className="overflow">
+        <div className="overflow archiveStats">
           <table>
             <thead>
               <tr>

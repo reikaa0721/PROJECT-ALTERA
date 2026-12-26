@@ -10,7 +10,8 @@
     "test:ui": "node tests/play.mjs",
     "check": "tsc --noEmit",
     "test:revisions": "node tests/revisions.mjs",
-    "test:widths": "node tests/widths.mjs"
+    "test:widths": "node tests/widths.mjs",
+    "test:journeys": "node tests/journeys.mjs"
   },
   "type": "module",
   "dependencies": {

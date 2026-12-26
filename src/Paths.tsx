@@ -40,8 +40,17 @@ export function dataCSV(start: number, a: Game, b: Game, base: string, reform: s
   }
   return '\uFEFF' + rows.join('\r\n')
 }
-type Props = { start: number; a: Game; b: Game; base: string; reform: string; lag: number; initial: number }
-export function Paths({ start, a, b, base, reform, lag, initial }: Props) {
+type Props = {
+  historical?: boolean
+  start: number
+  a: Game
+  b: Game
+  base: string
+  reform: string
+  lag: number
+  initial: number
+}
+export function Paths({ start, a, b, base, reform, lag, initial, historical }: Props) {
   const [metric, choose] = useState(initial)
   const [cursor, point] = useState<number>()
   const n = a.q - start,
@@ -68,7 +77,12 @@ export function Paths({ start, a, b, base, reform, lag, initial }: Props) {
         </select>
         <button
           className="btn"
-          onClick={() => download(dataCSV(start, a, b, base, reform), reform + '-逐季推演.csv')}
+          onClick={() =>
+            download(
+              dataCSV(start, a, b, base, reform),
+              reform + (historical ? '-历史对照.csv' : '-逐季推演.csv'),
+            )
+          }
         >
           <Download size={15} />
           导出 CSV
@@ -120,7 +134,7 @@ export function Paths({ start, a, b, base, reform, lag, initial }: Props) {
         </svg>
       </div>
       <input
-        aria-label="推演季度"
+        aria-label={historical ? '历史季度' : '推演季度'}
         type="range"
         value={index}
         min={0}
@@ -128,7 +142,7 @@ export function Paths({ start, a, b, base, reform, lag, initial }: Props) {
         onChange={(e) => point(+e.target.value)}
       />
       <div className="between">
-        <small>当前</small>
+        <small>{historical ? '2026 Q1' : '当前'}</small>
         <small>{lag ? (lag > n ? '本期内尚未生效' : '浅蓝区为实施时滞') : ''}</small>
         <small>+{n} 季度</small>
       </div>

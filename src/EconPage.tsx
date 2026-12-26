@@ -37,6 +37,8 @@ import { taxLabels, spendLabels, baseSpend, taxBases, banks, countries, sectors,
 import { setMoney, budgetBill, visit, sum, pct, type Economy, type Budget, type Money } from './economy'
 import { FiscalHistory, FiscalProjection } from './econFiscal'
 import { fiscalPath, staticPlan, debtRatio as ratio } from './econReport'
+import { GrowthAnalysis, IndustryAnalysis } from './econAnalytics'
+import type { GrowthLag } from './econGrowth'
 import './economy.css'
 
 const num = (x: number, n = 1) =>
@@ -271,6 +273,24 @@ function Macro({ g }: PageProps) {
   const [range, setRange] = useState(20)
   const [tab, setTab] = useState(0)
   const [k, label, u] = indicators[idx]
+  const [view, show] = useState<'overview' | 'growth' | 'sector'>('overview')
+  const [index, choose] = useState(2)
+  const [period, setPeriod] = useState<number>()
+  const [comparison, setComparison] = useState<GrowthLag>()
+  const lag = comparison ?? (q >= 4 ? 4 : 1)
+  const quarter = period ?? q
+  const focus = (n: number) => setPeriod(n === q ? undefined : n)
+  const changeLag = (next: GrowthLag) => {
+    setComparison(next)
+    if (quarter < next) focus(next)
+  }
+  const shared = { history: g.history, lag, changeLag, quarter, focus }
+  const openSector = (i: number) => {
+    if (view === 'growth' && quarter < lag) focus(lag)
+    choose(i)
+    show('sector')
+    document.querySelector('.ec-switch')?.scrollIntoView({ block: 'nearest' })
+  }
   const hist = g.history.slice(-range)
   const compare = g.history[Math.max(0, q - 4)]
   const composition = accounts.map(([key], i) => e[key] * (i === 4 ? -1 : 1))
@@ -289,126 +309,171 @@ function Macro({ g }: PageProps) {
           ['失业率', rate(e.unemployment, 2), '劳动参与率 ' + rate(e.participation), BriefcaseBusiness],
         ]}
       />
-      <div className="ec-two">
-        <section className="card">
-          {!q ? (
-            <>
-              <Head title="行业增加值占比" icon={ChartPie}>
-                <small>基期 · 2026 Q1</small>
-              </Head>
-              <div className="ec-industries">
-                {sectors.map(([name], i) => (
-                  <div key={name}>
-                    <span>{name}</span>
-                    <Bar value={(e.industries[i].output * 320) / e.gdp} color={colors[i % 6]} />
-                    <b>{rate((e.industries[i].output * 100) / e.gdp)}</b>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <Head title="季度走势" icon={LineChart}>
-                <select aria-label="趋势区间" value={range} onChange={(ev) => setRange(+ev.target.value)}>
-                  <option value="8">近两年</option>
-                  <option value="20">近五年</option>
-                  <option value="40">近十年</option>
-                  <option value="99999">全部历史</option>
-                </select>
-              </Head>
-              <select aria-label="趋势指标" value={idx} onChange={(ev) => setIdx(+ev.target.value)}>
-                {indicators.map(([, name], i) => (
-                  <option key={i} value={i}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <Series
-                values={hist.map((m) => m[k])}
-                labels={hist.map((_, i) => shortDate(q - hist.length + 1 + i))}
-                unit={u}
-              />
-              <small>{label} · 季度末值，金额按年率折算</small>
-            </>
+      <div className="ec-flex ec-switch">
+        <div className="tabs">
+          <button
+            aria-pressed={view === 'overview'}
+            className={view === 'overview' ? 'active' : ''}
+            onClick={() => show('overview')}
+          >
+            经济概览
+          </button>
+          {q > 0 && (
+            <button
+              aria-pressed={view === 'growth'}
+              className={view === 'growth' ? 'active' : ''}
+              onClick={() => show('growth')}
+            >
+              增长分解
+            </button>
           )}
-        </section>
-        <section className="card">
-          <Head title="国民收入核算" icon={Scale}>
-            <small>亿元 · 折年</small>
-          </Head>
-          {accounts.map(([key, name], i) => (
-            <div className="ec-frow" key={key}>
-              <Pair label={['C', 'I', 'G', 'X', '−M'][i] + '　' + name}>{signed(composition[i])}</Pair>
-              <Bar value={(e[key] * 100) / e.gdp} color={colors[i]} />
-            </div>
-          ))}
-          <Pair label="名义 GDP">{num(sum(composition))}</Pair>
-          <small>
-            实际 GDP {num(e.real)} 亿 · 平减指数 {num(e.deflator, 2)}
-          </small>
-        </section>
-      </div>
-      <section className="card">
-        <Head title="统计局数据集" icon={Factory}>
-          <Tabs tab={tab} set={setTab} items={['产业部门', '宏观指标']} />
-        </Head>
-        <div className="ec-scroll">
-          {!tab ? (
-            <table>
-              <thead>
-                <tr>
-                  {['产业', '代表企业', '增加值 / 亿', '份额', '资本指数', '劳动指数', '全要素生产率'].map(
-                    (x) => (
-                      <th key={x}>{x}</th>
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {e.industries.map((v, i) => (
-                  <tr key={i}>
-                    <td>
-                      <b>{sectors[i][0]}</b>
-                    </td>
-                    <td>{sectors[i][1]}</td>
-                    <td>{num(v.output)}</td>
-                    <td>{rate((v.output / e.gdp) * 100)}</td>
-                    <td>{num(v.k * 100)}</td>
-                    <td>{num(v.l * 100)}</td>
-                    <td>{num(v.a * 100, 2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>指标</th>
-                  <th>{shortDate(q)}</th>
-                  <th>{q ? shortDate(Math.max(0, q - 4)) : '单位'}</th>
-                  {q > 0 && <th>变动值</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {indicators.map(([key, name, unit], i) => (
-                  <tr key={key}>
-                    <td>
-                      <b>{name}</b>
-                    </td>
-                    <td>
-                      {num(e[key], 2)}
-                      {unit}
-                    </td>
-                    <td>{q ? num(compare[key], 2) : unit || '指数'}</td>
-                    {q > 0 && <td>{signed(e[key] - compare[key], 2)}</td>}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <button
+            aria-pressed={view === 'sector'}
+            className={view === 'sector' ? 'active' : ''}
+            onClick={() => show('sector')}
+          >
+            产业分析
+          </button>
         </div>
-      </section>
+        <small>{!q ? '推进一季后可查看实际 GDP 增长分解' : '国家统计局 · ' + shortDate(q)}</small>
+      </div>
+      {view === 'growth' && q > 0 ? (
+        <GrowthAnalysis {...shared} openSector={openSector} />
+      ) : view === 'sector' ? (
+        <IndustryAnalysis {...shared} index={index} choose={choose} />
+      ) : (
+        <>
+          <div className="ec-two">
+            <section className="card">
+              {!q ? (
+                <>
+                  <Head title="行业增加值占比" icon={ChartPie}>
+                    <small>基期 · 2026 Q1</small>
+                  </Head>
+                  <div className="ec-industries">
+                    {sectors.map(([name], i) => (
+                      <button key={name} aria-label={name + '产业分析'} onClick={() => openSector(i)}>
+                        <span>{name}</span>
+                        <Bar value={(e.industries[i].output * 320) / e.gdp} color={colors[i % 6]} />
+                        <b>{rate((e.industries[i].output * 100) / e.gdp)}</b>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Head title="季度走势" icon={LineChart}>
+                    <select aria-label="趋势区间" value={range} onChange={(ev) => setRange(+ev.target.value)}>
+                      <option value="8">近两年</option>
+                      <option value="20">近五年</option>
+                      <option value="40">近十年</option>
+                      <option value="99999">全部历史</option>
+                    </select>
+                  </Head>
+                  <select aria-label="趋势指标" value={idx} onChange={(ev) => setIdx(+ev.target.value)}>
+                    {indicators.map(([, name], i) => (
+                      <option key={i} value={i}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <Series
+                    values={hist.map((m) => m[k])}
+                    labels={hist.map((_, i) => shortDate(q - hist.length + 1 + i))}
+                    unit={u}
+                  />
+                  <small>{label} · 季度末值，金额按年率折算</small>
+                </>
+              )}
+            </section>
+            <section className="card">
+              <Head title="国民收入核算" icon={Scale}>
+                <small>亿元 · 折年</small>
+              </Head>
+              {accounts.map(([key, name], i) => (
+                <div className="ec-frow" key={key}>
+                  <Pair label={['C', 'I', 'G', 'X', '−M'][i] + '　' + name}>{signed(composition[i])}</Pair>
+                  <Bar value={(e[key] * 100) / e.gdp} color={colors[i]} />
+                </div>
+              ))}
+              <Pair label="名义 GDP">{num(sum(composition))}</Pair>
+              <small>
+                实际 GDP {num(e.real)} 亿 · 平减指数 {num(e.deflator, 2)}
+              </small>
+            </section>
+          </div>
+          <section className="card">
+            <Head title="统计局数据集" icon={Factory}>
+              <Tabs tab={tab} set={setTab} items={['产业部门', '宏观指标']} />
+            </Head>
+            <div className="ec-scroll">
+              {!tab ? (
+                <table>
+                  <thead>
+                    <tr>
+                      {[
+                        '产业',
+                        '代表企业',
+                        '增加值 / 亿',
+                        '份额',
+                        '资本指数',
+                        '劳动指数',
+                        '全要素生产率',
+                      ].map((x) => (
+                        <th key={x}>{x}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {e.industries.map((v, i) => (
+                      <tr key={i}>
+                        <td>
+                          <button className="link" onClick={() => openSector(i)}>
+                            {sectors[i][0]}
+                            <ChevronRight size={14} />
+                          </button>
+                        </td>
+                        <td>{sectors[i][1]}</td>
+                        <td>{num(v.output)}</td>
+                        <td>{rate((v.output / e.gdp) * 100)}</td>
+                        <td>{num(v.k * 100)}</td>
+                        <td>{num(v.l * 100)}</td>
+                        <td>{num(v.a * 100, 2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>指标</th>
+                      <th>{shortDate(q)}</th>
+                      <th>{q ? shortDate(Math.max(0, q - 4)) : '单位'}</th>
+                      {q > 0 && <th>变动值</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {indicators.map(([key, name, unit], i) => (
+                      <tr key={key}>
+                        <td>
+                          <b>{name}</b>
+                        </td>
+                        <td>
+                          {num(e[key], 2)}
+                          {unit}
+                        </td>
+                        <td>{q ? num(compare[key], 2) : unit || '指数'}</td>
+                        {q > 0 && <td>{signed(e[key] - compare[key], 2)}</td>}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+        </>
+      )}
     </>
   )
 }
@@ -1071,7 +1136,10 @@ export function EconPage(props: PageProps) {
   const Component = pages[props.page] ?? Macro
   return (
     <div className="ec-wrap">
-      <Component {...props} key={props.page + '-' + props.g.q + '-' + props.g.mode} />
+      <Component
+        {...props}
+        key={props.page + '-' + (Component === Macro ? '' : props.g.q) + '-' + props.g.mode}
+      />
     </div>
   )
 }

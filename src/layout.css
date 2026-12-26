@@ -1,0 +1,616 @@
+/* One set of spacing and reading rules for dashboard, ministry and parliament views. */
+html {
+  scroll-padding-top: 90px;
+}
+html.readable {
+  font-size: 100%;
+}
+main:focus {
+  outline: none;
+}
+html.readable :is(.pol-root, .ec-wrap) {
+  font-size: 1rem;
+}
+html.readable .screen :is(th, td, .ec-note, .ec-pair, .muted, .ec-slider, .pol-badge, small) {
+  font-size: 0.94rem;
+}
+html.readable :is(.pol-root, .ec-wrap) h2 {
+  font-size: 1.215rem;
+}
+.app :is(.pol-columns, .ec-wrap, .ec-two, .ec-stats, .pol-root, .pol-columns > .pol-stack) {
+  gap: var(--gap);
+}
+.app .card h2 > svg {
+  color: var(--blue);
+}
+.app .card .ec-head h2 {
+  gap: 9px;
+}
+.app .ec-stats .card > div {
+  font-size: 1rem;
+  color: #506077;
+  font-weight: 500;
+}
+.app .ec-stats .card span {
+  width: 32px;
+  height: 32px;
+}
+.app .ec-stats .card strong {
+  line-height: 1.15;
+  margin: 11px 0 7px;
+}
+.app .kpi,
+.app .ec-stats .card {
+  padding: clamp(15px, 1.3vw, 20px);
+}
+.app .kpi {
+  justify-content: flex-start;
+}
+.app .kpi svg.spark {
+  pointer-events: none;
+}
+.app :is(.ec-wrap, .pol-root) {
+  --edge: var(--line);
+  --pol-line: var(--line);
+  --accent: var(--blue);
+  --secondary: var(--muted);
+}
+button,
+a,
+select,
+summary,
+input {
+  touch-action: manipulation;
+}
+.app .btn {
+  white-space: normal;
+}
+nav button,
+.bottomNav button {
+  min-height: 2.45rem;
+}
+.dateShort {
+  display: none;
+}
+.app :is(.ec-scroll, .pol-table, .overflow) {
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c5cede transparent;
+}
+.app :is(.ec-scroll, .pol-table, .overflow) table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.app :is(.ec-scroll, .pol-table, .overflow) table :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  background-color: white;
+  z-index: 1;
+}
+.app :is(.ec-scroll, .pol-table, .overflow) table th:first-child {
+  background-color: #f6f8fb;
+  z-index: 2;
+}
+.app .comparison td:not(:first-child),
+.app .comparison th:not(:first-child),
+.app .archiveStats :is(td, th):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.archiveStats td:first-child {
+  white-space: nowrap;
+}
+.app .comparison tr:hover td {
+  background: #f8faff;
+}
+.app .overflow.archiveStats {
+  max-height: 65dvh;
+}
+.app .archiveStats th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.app .policyList small:empty {
+  display: block;
+}
+body:has(.expanded .shade) {
+  overflow: hidden;
+}
+@media (min-width: 1060px) and (min-height: 815px) {
+  .columns > .card:first-child {
+    position: sticky;
+    top: calc(var(--top) + var(--gap));
+    max-height: calc(100dvh - var(--top) - 2 * var(--gap));
+    overflow: auto;
+  }
+}
+@media (max-height: 700px) {
+  .app .ec-preview {
+    position: static;
+  }
+}
+@media (max-width: 1210px) {
+  html.readable .mode {
+    display: none;
+  }
+  .app .ec-stats .card > div {
+    font-size: 0.92rem;
+  }
+  .app :is(.ec-stats .card, .kpi) {
+    padding: 14px;
+  }
+}
+@media (max-width: 1024px) {
+  .app aside {
+    overscroll-behavior: contain;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    width: calc(224px + env(safe-area-inset-left));
+  }
+  header,
+  main {
+    padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
+  }
+  .app nav button,
+  .app .bottomNav button {
+    min-height: 44px;
+  }
+  .app .tabs button,
+  .app .policyList button,
+  .app .pol-choice {
+    min-height: 42px;
+  }
+  .app .ec-wrap .tabs button {
+    flex-shrink: 0;
+  }
+  .app .policyList button {
+    white-space: normal;
+    text-align: left;
+  }
+  .app .policyList small {
+    flex-shrink: 0;
+  }
+  .app .sidebarToggle {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .app .btn,
+  .app select,
+  .app .icon,
+  .app .pol-terms summary {
+    min-height: 42px;
+  }
+  .app .btn,
+  .app .icon,
+  .app .more {
+    min-width: 42px;
+  }
+  .app .tabs > button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .app input[type='range'] {
+    min-height: 32px;
+  }
+  .app .ec-slider input[type='range'] {
+    min-height: 34px;
+  }
+  .app .alt-atlas-ui button {
+    width: 36px;
+    height: 38px;
+  }
+  .app .date {
+    min-height: 44px;
+  }
+  .app .player button {
+    height: 36px;
+    width: 38px;
+  }
+  .app .legend button {
+    min-height: 34px;
+  }
+  .app .legend {
+    row-gap: 0;
+  }
+  .app .more,
+  .app .country,
+  .app .link {
+    min-height: 40px;
+  }
+  .app .step.btn {
+    min-height: 42px;
+    white-space: nowrap;
+  }
+  .app .modal .stack .flex {
+    flex-wrap: wrap;
+  }
+  .app .modal select {
+    max-width: 100%;
+  }
+  .app .title .flex {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .app .modal input:not([type='range']) {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .app .slot span {
+    flex-basis: 100%;
+  }
+  .app .modal .between {
+    flex-wrap: wrap;
+  }
+  .app .modal > .between:first-child {
+    flex-wrap: nowrap;
+  }
+  .app .modal .note {
+    overflow-wrap: anywhere;
+  }
+  .app .icon {
+    width: 42px;
+  }
+  .app .kpi .delta {
+    gap: 6px;
+  }
+  .app .kpi .spark {
+    width: 35%;
+  }
+  .app .kpi,
+  .app .ec-stats .card {
+    padding: 14px;
+  }
+  .app .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .policyList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .app .policyList button {
+    width: 100%;
+  }
+  .app .pol-root > .tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .app .pol-root > .tabs button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .app .screen {
+    min-width: 0;
+  }
+}
+@media (max-width: 730px) {
+  html {
+    scroll-padding-top: calc(120px + env(safe-area-inset-top));
+  }
+  .app header {
+    padding-block: max(env(safe-area-inset-top), 3px) 8px;
+    row-gap: 2px;
+  }
+  .app main {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .app .kpi,
+  .app .ec-stats .card {
+    padding: 12px;
+  }
+  .app .ec-stats .card span {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .app .ec-stats .card > div {
+    gap: 7px;
+    font-size: 0.857rem;
+  }
+  .app .kpi .spark {
+    width: 30%;
+    bottom: 30%;
+  }
+  .app .delta,
+  .app .delta b {
+    font-size: 11px;
+  }
+  .app .sectionHead {
+    min-height: 56px;
+  }
+  .app .ec-head h2 {
+    font-size: 1.1429rem;
+  }
+  .app .tabs > button {
+    font-size: 0.9286rem;
+  }
+  .app .stack .between .tabs {
+    max-width: 100%;
+  }
+  .app .dateFull {
+    display: none;
+  }
+  .app .dateShort {
+    display: inline-block;
+    font-size: 14px;
+    letter-spacing: 0.1px;
+  }
+  .app .player button {
+    width: 43px;
+    height: 38px;
+  }
+  .app .player {
+    padding: 2px;
+  }
+  .app .controls {
+    gap: 4px;
+  }
+  .app .ec-stats .card strong {
+    font-size: clamp(19px, 5.2vw, 24px);
+  }
+  .app .title .btn {
+    min-height: 40px;
+  }
+  .app .title h1 {
+    flex-shrink: 0;
+  }
+  .app .pol-root > .tabs {
+    gap: 3px;
+  }
+  .app .pol-root > .tabs button {
+    padding: 6px 7px;
+  }
+  .app .atlasBox .icon {
+    margin-right: -8px;
+  }
+  .app .atlasBox .flex {
+    gap: 3px;
+  }
+  .app dialog {
+    max-height: calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-width: calc(100vw - 18px);
+  }
+  .app .modal {
+    padding: 16px;
+  }
+  .app .modal > .between:first-child {
+    box-shadow: 0 1px var(--line);
+    margin-bottom: 15px;
+    padding-block: 9px;
+  }
+  .app .toast {
+    bottom: calc(15px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: 90vw;
+    white-space: normal;
+  }
+  .app .policyList button {
+    font-size: 0.9rem;
+  }
+  .app .agenda {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 445px) {
+  .app .mode {
+    display: none;
+  }
+  .app .date svg:first-child {
+    display: none;
+  }
+  .app .policyList {
+    column-gap: 5px;
+  }
+  .app .kpi .spark {
+    width: 29%;
+  }
+}
+@media (max-width: 369px) {
+  .app .dateShort {
+    font-size: 13px;
+  }
+  .app .date svg {
+    display: none;
+  }
+  .app .player button {
+    width: 36px;
+  }
+  .app .step.btn {
+    padding-inline: 6px;
+  }
+  .app .sectionHead {
+    padding-inline: 11px;
+  }
+  .app .kpi .spark {
+    width: 22%;
+    bottom: 31%;
+  }
+  .app .atlasBox select {
+    max-width: 104px;
+  }
+  .app .story .photo {
+    width: 51px;
+  }
+}
+@media (max-width: 540px) and (max-height: 570px), (orientation: landscape) and (max-height: 500px) {
+  .app header {
+    position: static;
+  }
+  html {
+    scroll-padding-top: 0;
+  }
+}
+@media (max-width: 900px) and (min-width: 731px) {
+  .app .country {
+    font-size: 14px;
+  }
+  .app .dateFull {
+    display: none;
+  }
+  .app .dateShort {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .alt-atlas-region {
+    transition: none;
+  }
+}
+.digestHead {
+  flex-wrap: wrap;
+}
+.digestHead .flex {
+  gap: 3px;
+  margin-left: auto;
+}
+.digestBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-top: 18px;
+  gap: var(--gap);
+}
+.digest .briefCell {
+  border-left: 1px solid var(--line);
+  display: block;
+  text-align: left;
+  white-space: normal;
+  padding-left: var(--gap);
+  align-self: start;
+}
+.digest .briefCell:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.briefCell b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.briefCell svg {
+  color: var(--muted);
+}
+.briefCell:hover b,
+.briefCell:hover svg {
+  color: var(--blue);
+}
+.briefCell p {
+  font-size: 0.96rem;
+}
+.lawDates {
+  padding: 10px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #eef4ff;
+  border-radius: 8px;
+  flex-wrap: wrap;
+  font-size: 0.929rem;
+  color: #35587e;
+  margin-top: 12px;
+}
+.digest ~ .feed {
+  padding-top: 17px;
+}
+.digest ~ .feed > .between {
+  margin-bottom: 14px;
+}
+.digest ~ .feed input {
+  flex: 1;
+}
+@media (max-width: 760px) {
+  .digestBody {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .digest .briefCell:not(:first-child) {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+  .digestHead .flex {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .digestHead .flex select {
+    flex: 1;
+  }
+}
+.checkpoint {
+  gap: 3px;
+}
+.checkpoint h3 {
+  overflow-wrap: anywhere;
+}
+.checkpoint .slot {
+  gap: 8px;
+}
+.checkpoint .slot b {
+  display: block;
+  font-size: 1.07rem;
+  overflow-wrap: anywhere;
+}
+.checkpoint .slot .link {
+  gap: 1px;
+}
+.checkpoint .slot small {
+  margin-top: 2px;
+}
+.checkpoint summary {
+  padding-block: 10px;
+  cursor: pointer;
+  color: #2b5bc4;
+}
+.checkpoint .btn.error {
+  color: #b23d39;
+}
+.checkpoint input {
+  flex: 1;
+}
+.fileTools {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fileTools button,
+.fileTools small {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.fileTools button {
+  min-height: 32px;
+}
+.fileTools button:hover {
+  color: var(--blue);
+}
+.fileTools small {
+  margin-right: auto;
+}
+.checkpoint .comparison {
+  max-height: 46dvh;
+}
+@media (max-width: 600px) {
+  .fileTools {
+    gap: 9px;
+  }
+  .fileTools button {
+    min-height: 40px;
+  }
+  .app .checkpoint .slot span {
+    flex-basis: 100%;
+  }
+  .app .checkpoint .slot .link {
+    margin-left: auto;
+  }
+  .fileTools small {
+    flex-basis: 100%;
+  }
+}

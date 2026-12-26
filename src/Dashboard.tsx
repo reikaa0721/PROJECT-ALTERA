@@ -326,7 +326,7 @@ function Parliament({ g, go }: UI) {
 export const stamp = (n: News) => 2026 + Math.floor(n.q / 4) + '.' + String(n.month).padStart(2, '0')
 export const photo = (n: News) =>
   ['经济', '金融', '财政'].includes(n.category) ? 1 : ['外交', '地方'].includes(n.category) ? 2 : 0
-export function Feed({ g, open, go, page }: UI) {
+export function Feed({ g, open, go, page, quarter }: UI & { quarter?: number }) {
   const [search, set] = useState(''),
     [cat, filter] = useState('全部'),
     [limit, more] = useState(25)
@@ -334,7 +334,11 @@ export function Feed({ g, open, go, page }: UI) {
   const items = g.news
     .map((n, i) => ({ n, i }))
     .reverse()
-    .filter(({ n }) => (cat === '全部' || cat === n.category) && (n.title + n.body).includes(search))
+    .filter(({ n }) => quarter === undefined || n.q === quarter)
+    .filter(
+      ({ n }) =>
+        (cat === '全部' || cat === n.category) && (n.title + n.body + (n.pm || '')).includes(search.trim()),
+    )
   return (
     <section className="card feed">
       {!big ? (
@@ -344,7 +348,7 @@ export function Feed({ g, open, go, page }: UI) {
             国家简报
           </h2>
           <button className="more" onClick={() => go('新闻中心')}>
-            全部新闻
+            季度报告
             <ChevronRight />
           </button>
         </div>
@@ -352,7 +356,7 @@ export function Feed({ g, open, go, page }: UI) {
         <div className="between">
           <input
             aria-label="搜索新闻"
-            placeholder="搜索标题或正文"
+            placeholder="搜索新闻、人物或政策"
             value={search}
             onChange={(e) => set(e.target.value)}
           />

@@ -7,6 +7,10 @@ import {
   negotiate,
   allocateCabinet,
   dhondt,
+  districtReport,
+  districtRows,
+  candidate,
+  initialQuery,
   election,
   poll,
   majority,
@@ -181,4 +185,46 @@ test('四种制度下，有议席的政党均可取得合规的组阁推荐', ()
       assert.ok(negotiate(g.p, ids, pledge, allocateCabinet(g.p, ids, pledge)).accepted)
     }
   }
+})
+test('选区检索匹配完整提名快照，旧档仅报告领先人，开票进度不泄露未报选区', () => {
+  const g = create()
+  const r = g.p.elections[0]
+  assert.equal(districtRows(r, undefined, 96, initialQuery).length, 96)
+  assert.equal(districtRows(r, undefined, 18, { ...initialQuery, query: '北境 3' })[0].d.id, 10)
+  assert.equal(districtRows(r, undefined, 8, { ...initialQuery, query: '北境 3' }).length, 0)
+  const d = districtReport(r, 10)
+  assert.equal(d.nominees[d.d.winner], d.d.member)
+  assert.equal(d.nominees[d.runner], candidate(10, d.runner, 0))
+  g.p.nominees[d.runner][10] = 1
+  assert.equal(
+    districtRows(r, undefined, 96, { ...initialQuery, query: d.nominees[d.runner].replace('·', '') })[0].d.id,
+    10,
+  )
+  const legacy = districtReport({ ...r, nominationCodes: undefined }, 10)
+  assert.equal(legacy.nominees.filter(Boolean).length, 1)
+  assert.equal(legacy.nominees[d.d.winner], d.d.member)
+})
+test('跨届比较按相同选区匹配首轮，决选差额按最终轮，排序与组合筛选正确', () => {
+  const g = create(24)
+  const previous = g.p.elections[0]
+  g.p.system = 3
+  run(g, 8)
+  const r = g.p.elections[1]
+  const swing = districtRows(r, previous, 96, { ...initialQuery, filter: 'change', sort: 'turnout' })
+  assert.ok(swing.length > 0 && swing.every((x) => x.d.winner !== previous.districts[x.d.id].winner))
+  assert.ok(swing.every((x, i) => !i || x.turnout <= swing[i - 1].turnout))
+  const x = swing.find((x) => x.d.runoff)!
+  assert.ok(x.d.runoff)
+  assert.equal(x.marginVotes, x.d.runoff[x.d.winner] - x.d.runoff[x.runner])
+  assert.ok(Math.abs(total(x.shareDelta!)) < 1e-9)
+  const close = districtRows(r, previous, 96, { ...initialQuery, filter: 'close' })
+  assert.ok(close.length > 0 && close.every((x) => x.d.margin <= 5))
+  const first = close[0].d
+  const subset = districtRows(r, previous, 96, {
+    ...initialQuery,
+    filter: 'close',
+    winner: first.winner,
+    region: Math.floor(first.id / 8),
+  })
+  assert.equal(first.id, subset[0].d.id)
 })

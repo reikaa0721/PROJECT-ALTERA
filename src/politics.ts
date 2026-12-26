@@ -182,6 +182,7 @@ export type District = {
   member: string
 }
 export type Election = {
+  nominationCodes?: number[]
   q: number
   system: number
   threshold: number
@@ -467,6 +468,80 @@ export function election(g: Context): Election {
     names: [...p.names],
   }
 }
+// Each party nominates one of two candidates. Keep a six-bit snapshot per constituency
+// only when publishing results. Projections need no archive, and consume no additional draws.
+function rememberElection(p: Politics, record: Election) {
+  record.nominationCodes = record.districts.map((d) =>
+    p.nominees.reduce((mask, row, i) => mask | (row[d.id] << i), 0),
+  )
+  p.elections.push(record)
+}
+export function districtReport(r: Election, id: number, prior?: Election) {
+  const d = r.districts[id],
+    prev = prior?.districts[id]
+  const final = d.runoff ?? d.votes
+  const runner = rank(final).find((i) => i !== d.winner)!
+  const ballots = sum(d.votes)
+  const code = r.nominationCodes?.[id]
+  const nominees = r.names.map((_, i) =>
+    code === undefined ? (i === d.winner ? d.member : '') : candidate(id, i, (code >> i) & 1),
+  )
+  const turnout = (ballots * 100) / d.eligible
+  const firstShare = toPct(d.votes)
+  return {
+    d,
+    runner,
+    nominees,
+    ballots,
+    turnout,
+    firstShare,
+    prior: prev,
+    marginVotes: final[d.winner] - final[runner],
+    changed: prev !== undefined && prev.winner !== d.winner,
+    turnoutDelta: prev ? turnout - (sum(prev.votes) * 100) / prev.eligible : undefined,
+    shareDelta: prev ? toPct(prev.votes).map((x, i) => firstShare[i] - x) : undefined,
+  }
+}
+export type DistrictQuery = {
+  query: string
+  region: number
+  winner: number
+  filter: 'all' | 'change' | 'close' | 'runoff'
+  sort: 'margin' | 'turnout' | 'id' | 'votes'
+}
+export const initialQuery: DistrictQuery = {
+  query: '',
+  region: -1,
+  winner: -1,
+  filter: 'all',
+  sort: 'margin',
+}
+const norm = (s: string) => s.normalize('NFKC').replace(/[·・.第\s]/g, '')
+export function districtRows(r: Election, prior: Election | undefined, count: number, q: DistrictQuery) {
+  const needle = norm(q.query)
+  return r.districts
+    .slice(0, count)
+    .map((d) => districtReport(r, d.id, prior))
+    .filter(
+      ({ d, changed, nominees }) =>
+        (q.region < 0 || Math.floor(d.id / 8) === q.region) &&
+        (q.winner < 0 || d.winner === q.winner) &&
+        (q.filter === 'all' ||
+          (q.filter === 'change' && changed) ||
+          (q.filter === 'close' && d.margin <= 5) ||
+          (q.filter === 'runoff' && !!d.runoff)) &&
+        (!needle || [districtName(d.id), ...nominees].some((n) => norm(n).includes(needle))),
+    )
+    .sort((a, b) =>
+      q.sort === 'id'
+        ? a.d.id - b.d.id
+        : q.sort === 'turnout'
+          ? b.turnout - a.turnout
+          : q.sort === 'votes'
+            ? a.marginVotes - b.marginVotes
+            : a.d.margin - b.d.margin,
+    )
+}
 export const pledges = ['民生优先', '均衡施政', '企业振兴']
 export function cohesion(p: Politics, ids: number[], pledge: number) {
   if (!ids.length) return 0
@@ -704,7 +779,7 @@ export function initPolitics(seed: number): Politics {
   }
   const g = { p, q: -8, seed, e: { approval: 53, inflation: 2.3, unemployment: 5.3, growth: 2.2 } }
   const r = election(g)
-  p.elections.push(r)
+  rememberElection(p, r)
   p.seats = [...r.seats]
   p.members = members(seed, r, p)
   const { ids, pledge } = autoCoalition(p)
@@ -884,7 +959,7 @@ export function earlyElection(g: Game) {
 function renew(g: Game) {
   const p = g.p
   const result = election(g)
-  p.elections.push(result)
+  rememberElection(p, result)
   p.seats = [...result.seats]
   p.members = members(g.seed, result, p)
   p.nextElection = g.q + 16
