@@ -17,7 +17,7 @@ import { takeDevice } from './soundtrack'
 import './cinema.css'
 
 const timecode = (t: number) => (t >= 60 ? '01:00' : '00:' + String(Math.floor(t)).padStart(2, '0'))
-const source = 'https://github.com/reikaa0721/PROJECT-ALTERA/releases/download/v1.1.0/ALTERA-1080p.mp4'
+const source = 'https://raw.githubusercontent.com/reikaa0721/PROJECT-ALTERA/media/ALTERA-1080p.mp4'
 export default function Cinema({ saved }: { saved: boolean }) {
   const stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null)

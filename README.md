@@ -4,7 +4,7 @@
 
 [开始游戏](https://altera-the-republic.vercel.app) · [系统架构](ARCHITECTURE.md) · [选举与宪制](POLITICS.md) · [宏观经济与财政](ECONOMY.md)
 
-[观看《共和国的重量》](https://altera-the-republic.vercel.app/#pv) · [下载 1080p MP4](https://github.com/reikaa0721/PROJECT-ALTERA/releases/download/v1.1.0/ALTERA-1080p.mp4) · [开启分步引导](https://altera-the-republic.vercel.app/#tutorial) · [直接进游戏](https://altera-the-republic.vercel.app/#overview)
+[观看《共和国的重量》](https://altera-the-republic.vercel.app/#pv) · [下载 1080p MP4](https://raw.githubusercontent.com/reikaa0721/PROJECT-ALTERA/media/ALTERA-1080p.mp4) · [开启分步引导](https://altera-the-republic.vercel.app/#tutorial) · [直接进游戏](https://altera-the-republic.vercel.app/#overview)
 
 ## 第一次执政
 
@@ -84,7 +84,7 @@ npm ci
 npm run render:pv
 ```
 
-输出 `captures/ALTERA-1080p.mp4`，60 秒、1920 × 1080、30 fps、48 kHz 立体声。默认使用本地 Chromium 或 Playwright 浏览器，也可设置 CHROMIUM 与 RENDER_DIR。支持 `-- --video-only` 和 `-- --audio-only` 分别渲染视频轨、基于现有 video.mp4 重新混音封装。视频不进入 Vercel 构建。更换公开下载版本时同时更新播放器与本页的 GitHub Release 链接。
+输出 `captures/ALTERA-1080p.mp4`，60 秒、1920 × 1080、30 fps、48 kHz 立体声。默认使用本地 Chromium 或 Playwright 浏览器，也可设置 CHROMIUM 与 RENDER_DIR。支持 `-- --video-only` 和 `-- --audio-only` 分别渲染视频轨、基于现有 video.mp4 重新混音封装。视频不进入 Vercel 构建。更换公开下载版本时同时更新播放器与本页的 GitHub media 分支链接。
 
 官网海岸线和省界来自游戏地图。执行 `python tools/relief.py` 可用 NumPy、SciPy 和 Pillow 从几何数据重新生成地形和夜间灯光。地图高程仅用于表现地貌。站名字体 Cinzel 的 OFL 许可随站点发布。
 
