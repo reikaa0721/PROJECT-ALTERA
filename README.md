@@ -1,1 +1,60 @@
 # PROJECT-ALTERA
+
+**ALTERA · The Republic** 是一款可在浏览器本地运行的中文政治经济沙盒。扮演阿尔特拉共和国的总理、政党主席或央行行长，也可以切换到沙盒或观察者模式。
+
+[开始游戏](https://altera-the-republic.vercel.app) · [选举与宪制](POLITICS.md) · [宏观经济与财政](ECONOMY.md)
+
+## 第一次执政
+
+默认种子 19240618。2026 年第一季度，人口 4532 万。国会 180 席，公民联盟与绿洲党共 94 席，仅比多数门槛多三席。
+
+1. 阅读国家简报，处理住房租金听证与东港扩建环评。
+2. 在[政策实验室](https://altera-the-republic.vercel.app/#lab)选择公共住房计划，比较现行路线与新方案的房价收入比、消费和债务率。提交法案。
+3. 在国会政治的立法议程争取跨党支持，逐季度完成委员会、二读和三读。通过后还需等待四季实施。
+4. 在[选举中心](https://altera-the-republic.vercel.app/#elections)安排提名、投放与辩论。2028 年首场大选后，查看逐区开票，协商联合纲领与阁位。未及时组阁时，各党会自行谈判。
+5. 点击顶部日期可委托各机构独立运转 1、4、10 或 25 年。查看分支结果后决定是否接手。
+
+浏览器通过 IndexedDB 保存世界。手动存档可并行保留多条路线。换设备、换域名或清理浏览器前请先导出 JSON。导入会新建一个独立存档。无账号、无云同步、无外部付费 API。
+
+## 本地运行
+
+推荐 Node.js 24 与 npm 11。依赖版本由 package-lock.json 锁定。
+
+```sh
+npm ci
+npm run dev
+```
+
+打开 http://localhost:3000 。若要执行检查或生产构建，请另开终端。
+
+```sh
+npm run check
+npm test
+npm run build
+```
+
+本地服务运行时可用 Playwright 做交互检查。脚本优先使用 CHROMIUM 指定的可执行文件或 /usr/bin/chromium，其他环境先执行 npx playwright install chromium。
+
+```sh
+npm run test:ui
+npm run test:revisions
+npm run test:widths
+```
+
+设置 URL 环境变量可对已部署的同一版本运行这些测试。脚本使用独立的无痕浏览器上下文。
+
+## 部署与维护
+
+在 Vercel 的 New Project 中导入本仓库，项目根目录选仓库根目录，使用 Vite 预设、npm ci、npm run build 和 dist 输出目录。无需环境变量。也可以在项目根目录运行以下命令，按提示选择团队和项目。已有项目需连接到正确的项目名。
+
+```sh
+npx vercel login
+npx vercel link
+npx vercel deploy --prod
+```
+
+所有页面使用哈希路由，刷新或直接访问不会触发子路径 404。每次发布前运行类型检查与测试，再核对实际生产地址和静态资源。变更数据结构前请提供旧存档迁移或升级存档版本。当前部署通过 Vercel API 发布本地构建产物，GitHub 仓库保留源文件。推送到仓库本身不会自动触发这条发布路径。
+
+## 范围
+
+所有国家、人物、机构和统计数据均属虚构。模拟基于选区和群体而非逐人追踪，政党分合保留六个名单位置。司法、文官和审计以规则与事件触发。经济模型经过会计一致性与稳定性测试，参数未经现实世界校准。推演结果仅适用于本游戏。

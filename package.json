@@ -1,0 +1,32 @@
+{
+  "name": "altera",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --import tsx --test --test-isolation=none --test-reporter=spec tests/*.test.ts",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "test:ui": "node tests/play.mjs",
+    "check": "tsc --noEmit",
+    "test:revisions": "node tests/revisions.mjs",
+    "test:widths": "node tests/widths.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
