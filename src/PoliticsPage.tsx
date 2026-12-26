@@ -1047,7 +1047,11 @@ function Local({ g }: PageProps) {
                 </td>
                 {row.map((v, i) => (
                   <td key={i}>
-                    {v === Math.max(...row) ? <b style={{ color: '#3266df' }}>{v} 席</b> : v + ' 席'}
+                    {v === Math.max(...row) ? (
+                      <b style={{ color: 'var(--blue,#3266df)' }}>{v} 席</b>
+                    ) : (
+                      v + ' 席'
+                    )}
                   </td>
                 ))}
               </tr>

@@ -25,6 +25,7 @@ import {
   Map,
   Menu,
   Newspaper,
+  Palette,
   Pause,
   Play,
   Save,
@@ -46,6 +47,10 @@ import { PoliticsPage } from './PoliticsPage'
 import { EconPage } from './EconPage'
 import { controlled, parties, hasControl } from './politics'
 import { autosave, restore, save, slots, type Slot } from './storage'
+
+import { Appearance, Wordmark } from './Appearance'
+import { choices, themes, ThemeContext, useTheme, type Theme } from './themes'
+import './themes.css'
 
 const navigation = [
   ['国家事务', ['国家总览', LayoutDashboard], ['国家地图', Map], ['国会政治', Landmark], ['选举中心', Vote]],
@@ -69,7 +74,17 @@ const descriptions = [
   '兼任政府与央行，并可直接调整经济环境和政党声望。',
   '由各机构自行决策。可随时暂停、查看档案和推演政策。',
 ]
-function Setup({ g, update, restart }: { g: Game; update: (g: Game) => void; restart: (g: Game) => void }) {
+function Setup({
+  g,
+  update,
+  restart,
+  appearance,
+}: {
+  appearance: ReturnType<typeof useTheme>
+  g: Game
+  update: (g: Game) => void
+  restart: (g: Game) => void
+}) {
   const [textSize, sizeChange] = useState(Number(document.documentElement.classList.contains('readable')))
   const [mode, set] = useState(g.mode),
     [player, pick] = useState(g.player),
@@ -102,6 +117,20 @@ function Setup({ g, update, restart }: { g: Game; update: (g: Game) => void; res
           ))}
         </div>
       </div>
+      <label className="themeSelect">
+        界面主题
+        <select
+          aria-label="切换界面主题"
+          value={appearance.theme}
+          onChange={(e) => appearance.choose(e.target.value as Theme)}
+        >
+          {choices.map((id) => (
+            <option value={id} key={id}>
+              {themes[id].name}
+            </option>
+          ))}
+        </select>
+      </label>
       <h3>选择身份</h3>
       <div className="tabs">
         {modes.map((m) => (
@@ -320,6 +349,7 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
     [saved, ok] = useState(local),
     [seen, read] = useState(0),
     [session, reset] = useState(0)
+  const appearance = useTheme()
   const dialog = useRef<HTMLDialogElement>(null)
   const nav = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -455,216 +485,227 @@ function App({ initial, local }: { initial: Game; local: boolean }) {
             ? '看守总理'
             : '共和国总理'
   return (
-    <div className={'app' + (slim ? ' slim' : '') + (drawer ? ' expanded' : '')}>
-      {drawer && <button className="shade" onClick={() => menu(false)} aria-label="收起菜单" />}
-      <aside id="navigation" ref={nav} aria-label="部门导航">
-        <button className="brand" onClick={() => go('国家总览')}>
-          <img width="39" src="/logo.svg" alt="Altera" />
-          <span>
-            ALTERA<small>THE REPUBLIC</small>
-          </span>
-        </button>
-        <nav>
-          {navigation.map(([group, ...items]) => (
-            <div key={group}>
-              <small>{group}</small>
-              {items.map(([s, Icon]) => (
-                <button
-                  key={s}
-                  title={s}
-                  aria-current={s === page ? 'page' : undefined}
-                  className={s === page ? 'active' : ''}
-                  onClick={() => go(s)}
-                >
-                  <Icon />
-                  <span>{s}</span>
-                </button>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <div className="bottomNav">
-          <button title="存档管理" onClick={() => open('存档管理')}>
-            <Database />
-            <span>存档管理</span>
+    <ThemeContext.Provider value={appearance.theme}>
+      <div className={'app' + (slim ? ' slim' : '') + (drawer ? ' expanded' : '')}>
+        {drawer && <button className="shade" onClick={() => menu(false)} aria-label="收起菜单" />}
+        <aside id="navigation" ref={nav} aria-label="部门导航">
+          <button className="brand" aria-label="ALTERA 国家总览" onClick={() => go('国家总览')}>
+            <Wordmark theme={appearance.theme} />
           </button>
-          <button title="游戏设置" onClick={() => open('游戏设置')}>
-            <Settings />
-            <span>游戏设置</span>
-          </button>
-        </div>
-        <button className="profile" onClick={() => open('游戏设置')}>
-          {who === parties[leader].leader ? <i className={'portrait face' + leader} /> : <UserRound />}
-          <span>
-            {who}
-            <small>{role}</small>
-          </span>
-          <ChevronRight size={16} />
-        </button>
-      </aside>
-      <div className="workspace" inert={drawer}>
-        <header>
-          <button
-            className="icon hamburger"
-            ref={trigger}
-            aria-controls="navigation"
-            aria-expanded={drawer}
-            onClick={() => {
-              menu(true)
-              run(0)
-            }}
-            aria-label="打开菜单"
-          >
-            <Menu />
-          </button>
-          <button className="icon sidebarToggle" onClick={() => collapse(!slim)} aria-label="切换侧栏">
-            {slim ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
-          </button>
-          <button className="country" onClick={() => open('国家档案')}>
-            <img src="/flag.svg" width="32" alt="国旗" />
-            <span>阿尔特拉共和国</span>
-            <ChevronDown size={15} />
-          </button>
-          <button className="mode" onClick={() => open('游戏设置')}>
-            {g.mode}模式
-          </button>
-          <div className="controls">
-            <button title="长期托管" className="date" onClick={() => open('长期托管')}>
-              <CalendarDays size={17} />
-              <span className="dateFull">{date(g.q)}</span>
-              <span className="dateShort">
-                {2026 + Math.floor(g.q / 4)} Q{(g.q % 4) + 1}
-              </span>
-              <ChevronDown size={13} />
+          <nav>
+            {navigation.map(([group, ...items]) => (
+              <div key={group}>
+                <small>{group}</small>
+                {items.map(([s, Icon]) => (
+                  <button
+                    key={s}
+                    title={s}
+                    aria-current={s === page ? 'page' : undefined}
+                    className={s === page ? 'active' : ''}
+                    onClick={() => go(s)}
+                  >
+                    <Icon />
+                    <span>{s}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <div className="bottomNav">
+            <button title="存档管理" onClick={() => open('存档管理')}>
+              <Database />
+              <span>存档管理</span>
             </button>
-            <div className="player">
-              {[Pause, Play, FastForward].map((Icon, i) => (
-                <button
-                  key={i}
-                  title={['暂停', '自动推进', '快速推进'][i]}
-                  aria-pressed={speed === i}
-                  onClick={() => run(i)}
-                >
-                  <Icon size={15} fill="currentColor" />
-                </button>
-              ))}
-            </div>
+            <button title="游戏设置" onClick={() => open('游戏设置')}>
+              <Settings />
+              <span>游戏设置</span>
+            </button>
+          </div>
+          <button className="profile" onClick={() => open('游戏设置')}>
+            {who === parties[leader].leader ? <i className={'portrait face' + leader} /> : <UserRound />}
+            <span>
+              {who}
+              <small>{role}</small>
+            </span>
+            <ChevronRight size={16} />
+          </button>
+        </aside>
+        <div className="workspace" inert={drawer}>
+          <header>
             <button
-              className="btn primary step"
+              className="icon hamburger"
+              ref={trigger}
+              aria-controls="navigation"
+              aria-expanded={drawer}
               onClick={() => {
+                menu(true)
                 run(0)
-                next()
               }}
+              aria-label="打开菜单"
             >
-              推进季度 <ChevronsRight size={17} />
+              <Menu />
             </button>
-          </div>
-          <div className="extras">
-            <button className="icon help" aria-label="游戏指南" onClick={() => open('游戏指南')}>
-              <CircleHelp size={20} />
+            <button className="icon sidebarToggle" onClick={() => collapse(!slim)} aria-label="切换侧栏">
+              {slim ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
             </button>
-            <button className="icon bell" aria-label="消息中心" onClick={() => go('新闻中心')}>
-              <Bell size={20} />
-              {seen < g.news.length && <i />}
+            <button className="country" onClick={() => open('国家档案')}>
+              <img src="/flag.svg" width="32" alt="国旗" />
+              <span>阿尔特拉共和国</span>
+              <ChevronDown size={15} />
             </button>
-          </div>
-        </header>
-        <main id="main" tabIndex={-1}>
-          <div className="title">
-            <h1>{page}</h1>
-            <div className="flex">
-              <span className={'saving' + (saved ? '' : ' error')}>
-                {saved ? '已自动保存' : '本地存储不可用'}
-              </span>
-              <button className="btn" onClick={() => open('存档管理')}>
-                <Save size={15} />
-                保存进度
+            <button className="mode" onClick={() => open('游戏设置')}>
+              {g.mode}模式
+            </button>
+            <div className="controls">
+              <button title="长期托管" className="date" onClick={() => open('长期托管')}>
+                <CalendarDays size={17} />
+                <span className="dateFull">{date(g.q)}</span>
+                <span className="dateShort">
+                  {2026 + Math.floor(g.q / 4)} Q{(g.q % 4) + 1}
+                </span>
+                <ChevronDown size={13} />
               </button>
-            </div>
-          </div>
-          <div className="screen" key={page + session}>
-            {page === '国家总览' ? (
-              <Dashboard {...props} />
-            ) : page === '国家地图' ? (
-              <Geography {...props} />
-            ) : page === '新闻中心' ? (
-              <Press {...props} />
-            ) : page === '历史档案' ? (
-              <Archive {...props} />
-            ) : page === '政策实验室' ? (
-              <Lab {...props} />
-            ) : page === '国会政治' || page === '选举中心' ? (
-              <PoliticsPage {...props} />
-            ) : (
-              <EconPage {...props} />
-            )}
-          </div>
-        </main>
-      </div>
-      <dialog
-        ref={dialog}
-        aria-label={panel}
-        onCancel={() => open('')}
-        onClick={(e) => {
-          if (e.target === dialog.current) open('')
-        }}
-      >
-        {panel && (
-          <div className="modal">
-            <div className="between">
-              <h2>{event ? issues[index][0] : article ? g.news[index].title : panel}</h2>
-              <button aria-label="关闭" className="icon" onClick={() => open('')}>
-                <X size={20} />
-              </button>
-            </div>
-            {panel === '长期托管' ? (
-              <Future g={g} load={load} />
-            ) : event ? (
-              <Issue {...props} index={index} />
-            ) : article ? (
-              <Article g={g} index={index} />
-            ) : panel === '存档管理' ? (
-              <Saves g={g} toast={toast} load={load} close={() => open('')} />
-            ) : panel === '游戏设置' ? (
-              <Setup
-                g={g}
-                update={(w) => {
-                  apply(w)
-                  reset((n) => n + 1)
-                  open('')
-                  toast('设置已更新')
+              <div className="player">
+                {[Pause, Play, FastForward].map((Icon, i) => (
+                  <button
+                    key={i}
+                    title={['暂停', '自动推进', '快速推进'][i]}
+                    aria-pressed={speed === i}
+                    onClick={() => run(i)}
+                  >
+                    <Icon size={15} fill="currentColor" />
+                  </button>
+                ))}
+              </div>
+              <button
+                className="btn primary step"
+                onClick={() => {
+                  run(0)
+                  next()
                 }}
-                restart={load}
-              />
-            ) : panel === '国家档案' ? (
-              <Country g={g} />
-            ) : panel === '组阁期' ? (
-              <div className="stack">
-                <p>本届政府转为看守状态。可在下一季度前协商多数联盟，或继续推进，由各党自行组阁。</p>
-                <button className="btn primary" onClick={() => go('选举中心')}>
-                  前往选举中心
+              >
+                推进季度 <ChevronsRight size={17} />
+              </button>
+            </div>
+            <div className="extras">
+              <button className="icon help" aria-label="游戏指南" onClick={() => open('游戏指南')}>
+                <CircleHelp size={20} />
+              </button>
+              <button className="icon bell" aria-label="消息中心" onClick={() => go('新闻中心')}>
+                <Bell size={20} />
+                {seen < g.news.length && <i />}
+              </button>
+            </div>
+          </header>
+          <main id="main" tabIndex={-1}>
+            <div className="title">
+              <h1>{page}</h1>
+              <div className="flex">
+                <span className={'saving' + (saved ? '' : ' error')}>
+                  {saved ? '已自动保存' : '本地存储不可用'}
+                </span>
+                <button
+                  aria-label="界面主题"
+                  title="界面主题"
+                  className="btn themeToggle"
+                  onClick={() => open('界面主题')}
+                >
+                  <Palette size={16} />
+                  <span>界面主题</span>
                 </button>
-                <button className="btn" onClick={() => go('国会政治')}>
-                  进入国会
+                <button className="btn" onClick={() => open('存档管理')}>
+                  <Save size={15} />
+                  保存进度
                 </button>
               </div>
-            ) : (
-              <Guide />
-            )}
-            {status && (
-              <div role="status" className="inlineMessage">
-                {status}
+            </div>
+            <div className="screen" key={page + session}>
+              {page === '国家总览' ? (
+                <Dashboard {...props} />
+              ) : page === '国家地图' ? (
+                <Geography {...props} />
+              ) : page === '新闻中心' ? (
+                <Press {...props} />
+              ) : page === '历史档案' ? (
+                <Archive {...props} />
+              ) : page === '政策实验室' ? (
+                <Lab {...props} />
+              ) : page === '国会政治' || page === '选举中心' ? (
+                <PoliticsPage {...props} />
+              ) : (
+                <EconPage {...props} />
+              )}
+            </div>
+          </main>
+        </div>
+        <dialog
+          ref={dialog}
+          aria-label={panel}
+          onCancel={() => open('')}
+          onClick={(e) => {
+            if (e.target === dialog.current) open('')
+          }}
+        >
+          {panel && (
+            <div className="modal">
+              <div className="between">
+                <h2>{event ? issues[index][0] : article ? g.news[index].title : panel}</h2>
+                <button aria-label="关闭" className="icon" onClick={() => open('')}>
+                  <X size={20} />
+                </button>
               </div>
-            )}
+              {panel === '界面主题' ? (
+                <Appearance {...appearance} close={() => open('')} />
+              ) : panel === '长期托管' ? (
+                <Future g={g} load={load} />
+              ) : event ? (
+                <Issue {...props} index={index} />
+              ) : article ? (
+                <Article g={g} index={index} />
+              ) : panel === '存档管理' ? (
+                <Saves g={g} toast={toast} load={load} close={() => open('')} />
+              ) : panel === '游戏设置' ? (
+                <Setup
+                  appearance={appearance}
+                  g={g}
+                  update={(w) => {
+                    apply(w)
+                    reset((n) => n + 1)
+                    open('')
+                    toast('设置已更新')
+                  }}
+                  restart={load}
+                />
+              ) : panel === '国家档案' ? (
+                <Country g={g} />
+              ) : panel === '组阁期' ? (
+                <div className="stack">
+                  <p>本届政府转为看守状态。可在下一季度前协商多数联盟，或继续推进，由各党自行组阁。</p>
+                  <button className="btn primary" onClick={() => go('选举中心')}>
+                    前往选举中心
+                  </button>
+                  <button className="btn" onClick={() => go('国会政治')}>
+                    进入国会
+                  </button>
+                </div>
+              ) : (
+                <Guide />
+              )}
+              {status && (
+                <div role="status" className="inlineMessage">
+                  {status}
+                </div>
+              )}
+            </div>
+          )}
+        </dialog>
+        {status && !panel && (
+          <div className="toast" role="status">
+            {status}
           </div>
         )}
-      </dialog>
-      {status && !panel && (
-        <div className="toast" role="status">
-          {status}
-        </div>
-      )}
-    </div>
+      </div>
+    </ThemeContext.Provider>
   )
 }
 async function boot() {

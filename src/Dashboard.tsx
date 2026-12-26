@@ -1,3 +1,4 @@
+import { useColors } from './themes'
 import { useState } from 'react'
 import {
   TrendingUp,
@@ -32,7 +33,6 @@ const metrics = [
     'gdp',
     '国内生产总值',
     TrendingUp,
-    '#346fea',
     '经济分析',
     [
       3.45, 3.49, 3.54, 3.51, 3.56, 3.62, 3.61, 3.59, 3.68, 3.73, 3.77, 3.75, 3.78, 3.86, 3.9, 3.87, 3.88,
@@ -43,7 +43,6 @@ const metrics = [
     'unemployment',
     '失业率',
     Users,
-    '#0ca68c',
     '社会人口',
     [6.3, 6.2, 6.23, 5.89, 6, 6.04, 5.78, 5.7, 5.8, 5.68, 5.43, 5.39, 5.63, 5.68, 5.55, 5.35, 5.51, 5.4],
   ],
@@ -51,7 +50,6 @@ const metrics = [
     'inflation',
     '通货膨胀率',
     ChartPie,
-    '#f19a24',
     '中央银行',
     [
       1.8, 1.95, 2.14, 1.97, 1.84, 1.95, 2.12, 2.34, 2.07, 1.98, 2.26, 2.45, 2.72, 2.61, 2.43, 2.12, 2.16,
@@ -62,7 +60,6 @@ const metrics = [
     'approval',
     '政府支持率',
     HeartHandshake,
-    '#8861ee',
     '国会政治',
     [49, 51, 52, 50, 49, 51, 54, 54, 53.2, 52, 53, 56, 58, 56, 55, 54, 55, 56.8],
   ],
@@ -91,9 +88,11 @@ function Spark({ color, values, index }: { color: string; values: number[]; inde
   )
 }
 function KPIs({ g, go }: UI) {
+  const { charts } = useColors()
   return (
     <div className="kpis">
-      {metrics.map(([key, label, Icon, color, link, base], i) => {
+      {metrics.map(([key, label, Icon, link, base], i) => {
+        const color = charts[i]
         const v = g.e[key] / (i ? 1 : 10000)
         const values = [
           ...base,
@@ -128,8 +127,8 @@ function KPIs({ g, go }: UI) {
                   color: !diff
                     ? '#788397'
                     : (i === 1 || i === 2 ? diff < 0 : diff > 0)
-                      ? '#039c78'
-                      : '#e45654',
+                      ? 'var(--gain,#039c78)'
+                      : 'var(--loss,#e45654)',
                 }}
               >
                 {diff !== 0 && <Arrow size={15} strokeWidth={2.5} />}

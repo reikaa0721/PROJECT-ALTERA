@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 330" fill="none">
+ <defs>
+ <path id="ray" d="M0-133V-123M0-125A125 125 0 0 1 32.35-120.74M16.57-125.9l-.6 4.6M8.3-126l-.25 3M24.65-124l-.6 3"/>
+ <g id="sector"><use href="#ray"/><use href="#ray" transform="rotate(15)"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(45)"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(75)"/></g>
+ <path id="star" d="M0-9 1.7-1.7 7 0 1.7 1.7 0 9-1.7 1.7-7 0-1.7-1.7Z" fill="#e6c389" stroke="none"/>
+ </defs>
+ <g stroke="#cfa561" stroke-width=".65">
+ <g transform="translate(352 207)">
+ <circle r="125"/><circle r="132"/><circle r="107"/><circle r="149"/><circle r="180"/><circle r="224"/>
+ <use href="#sector"/><use href="#sector" transform="rotate(90)"/><use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(270)"/>
+ <ellipse rx="192" ry="46" transform="rotate(-36)"/><ellipse rx="179" ry="77" transform="rotate(27)"/>
+ <ellipse rx="125" ry="49" transform="rotate(63)"/>
+ <path d="M-190 0H190M0-190V190m-150-340L150 150M-150 150 150-150"/>
+ <path d="m-107 0 86-21 21-86 21 86 86 21-86 21-21 86-21-86Z"/>
+ <path d="m-74-74 74 47 74-47-47 74 47 74-74-47-74 47 47-74Z"/>
+ </g>
+ <path d="M5 152Q253-35 640 275M100 290Q218 29 598 108M0 251 58 116 132 128 161 63 235 110M511 48l13 119 60-28 34 56"/>
+ <use href="#star" x="58" y="116"/><use href="#star" x="161" y="63"/><use href="#star" x="352" y="58"/><use href="#star" x="584" y="139"/><circle cx="132" cy="128" r="3"/><circle cx="511" cy="48" r="3"/>
+ </g>
+</svg>

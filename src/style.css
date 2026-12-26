@@ -51,7 +51,7 @@ button:disabled {
 button:focus-visible,
 select:focus-visible,
 input:focus-visible {
-  outline: 3px solid #7ca6f4;
+  outline: 3px solid var(--outline, #7ca6f4);
   outline-offset: 2px;
 }
 svg {
@@ -60,14 +60,14 @@ svg {
 input:not([type='checkbox'], [type='range'], [type='radio']),
 select,
 .btn {
-  background-color: white;
-  border: 1px solid #dce2eb;
+  background-color: var(--surface, white);
+  border: 1px solid var(--stroke, #dce2eb);
   min-width: 0;
   border-radius: 8px;
   padding: 7px 12px;
   font-size: 0.9286rem;
   font-weight: 500;
-  color: #34445d;
+  color: var(--text, #34445d);
 }
 select {
   padding: 6px 9px;
@@ -85,7 +85,7 @@ input {
 .btn:hover:enabled,
 .icon:hover,
 .player button:hover:enabled {
-  background: #f0f5ff;
+  background: var(--tint, #f0f5ff);
   color: var(--blue);
 }
 .btn.primary {
@@ -101,7 +101,7 @@ input {
   width: 34px;
   height: 34px;
   border-radius: 7px;
-  color: #546379;
+  color: var(--text, #546379);
   flex-shrink: 0;
 }
 .muted,
@@ -132,13 +132,13 @@ h2 {
 h2 > svg {
   width: 19px;
   height: 19px;
-  color: #41526d;
+  color: var(--text, #41526d);
 }
 h3 {
   font-size: 1.0714rem;
 }
 p {
-  color: #506078;
+  color: var(--text, #506078);
   line-height: 1.85;
 }
 hr {
@@ -156,22 +156,22 @@ td,
 th {
   padding: 11px 10px;
   text-align: left;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--stroke, #edf0f5);
 }
 th {
-  background: #f6f8fb;
-  color: #637188;
+  background: var(--shade, #f6f8fb);
+  color: var(--secondary, #637188);
   font-weight: 500;
   white-space: nowrap;
 }
 tbody tr:hover {
-  background: #f9fbff;
+  background: var(--shade, #f9fbff);
 }
 .overflow {
   overflow: auto;
 }
 .card {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 20px;
@@ -209,7 +209,7 @@ tbody tr:hover {
   flex-wrap: wrap;
 }
 .tabs > button {
-  color: #617087;
+  color: var(--secondary, #617087);
   font-weight: 500;
   font-size: 0.9286rem;
   padding: 8px 12px;
@@ -218,8 +218,8 @@ tbody tr:hover {
 .tabs > button:hover,
 .tabs > button.active,
 .policyList button.chosen {
-  color: #295ed3;
-  background: #edf3ff;
+  color: var(--link, #295ed3);
+  background: var(--tint, #edf3ff);
 }
 .link,
 .more {
@@ -228,7 +228,7 @@ tbody tr:hover {
 }
 .link:hover,
 .more:hover {
-  color: #1644b8;
+  color: var(--link, #1644b8);
 }
 .more {
   gap: 2px;
@@ -243,7 +243,7 @@ tbody tr:hover {
   padding: 3px 8px;
   font-size: 0.8571rem;
   color: var(--blue);
-  background: #eaf1ff;
+  background: var(--tint, #eaf1ff);
 }
 .tag {
   white-space: nowrap;
@@ -405,7 +405,7 @@ aside button:hover svg {
 header {
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--surface, white);
   z-index: 12;
   border-bottom: 1px solid var(--line);
   min-height: var(--top);
@@ -433,7 +433,7 @@ header {
   color: var(--muted);
 }
 .mode {
-  color: #3866c0;
+  color: var(--link, #3866c0);
 }
 .controls,
 .date,
@@ -453,10 +453,10 @@ header {
   white-space: nowrap;
 }
 .date svg {
-  color: #65748b;
+  color: var(--secondary, #65748b);
 }
 .player {
-  background: #f1f4f9;
+  background: var(--shade, #f1f4f9);
   padding: 3px;
   border-radius: 9px;
   gap: 2px;
@@ -464,11 +464,11 @@ header {
 .player button {
   width: 32px;
   height: 29px;
-  color: #66768c;
+  color: var(--secondary, #66768c);
   border-radius: 6px;
 }
 .player button[aria-pressed='true'] {
-  background: white;
+  background: var(--surface, white);
   color: var(--blue);
   box-shadow: 0 1px 5px #15223b20;
 }
@@ -515,7 +515,7 @@ main {
   margin-right: 6px;
 }
 .error {
-  color: #e75855;
+  color: var(--loss, #e75855);
 }
 .screen {
   animation: show 0.22s ease;
@@ -543,13 +543,13 @@ main {
 }
 .kpi:hover {
   box-shadow: 0 4px 12px #15223b0d;
-  border-color: #c4d5fa;
+  border-color: var(--outline, #c4d5fa);
 }
 .k-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #506077;
+  color: var(--text, #506077);
   font-size: 1rem;
   font-weight: 500;
 }
@@ -569,7 +569,7 @@ main {
 }
 .kpi small {
   font-size: 1.0714rem;
-  color: #344058;
+  color: var(--text, #344058);
   font-weight: 550;
   letter-spacing: 0;
 }
@@ -655,7 +655,7 @@ main {
   left: 12px;
   top: 12px;
   border-radius: 7px;
-  background: white;
+  background: var(--surface, white);
   box-shadow: 0 3px 15px #14326328;
   font-size: 0.9286rem;
   padding: 6px 10px;
@@ -682,7 +682,7 @@ main {
 .legend button {
   justify-content: flex-start;
   gap: 0;
-  color: #47556a;
+  color: var(--text, #47556a);
   font-size: 0.9286rem;
 }
 .legend button:hover {
@@ -697,15 +697,15 @@ main {
   margin: 0 20px 18px;
   padding: 11px 12px;
   justify-content: flex-start;
-  color: #2b5bc4;
-  background: #f0f5ff;
+  color: var(--link, #2b5bc4);
+  background: var(--tint, #f0f5ff);
   border-radius: 8px;
   font-size: 0.9286rem;
 }
 .coalition span {
   margin-left: auto;
   font-size: 0.8571rem;
-  color: #677991;
+  color: var(--secondary, #677991);
 }
 .feed,
 .tasks {
@@ -725,7 +725,7 @@ main {
   text-align: left;
   gap: 14px;
   white-space: normal;
-  border-top: 1px solid #eff1f6;
+  border-top: 1px solid var(--stroke, #eff1f6);
   padding: 14px 0;
   justify-content: flex-start;
 }
@@ -740,7 +740,7 @@ main {
 .story > svg,
 .agenda > svg {
   margin-left: auto;
-  color: #97a3b5;
+  color: var(--secondary, #97a3b5);
 }
 .story small {
   display: flex;
@@ -778,20 +778,20 @@ main {
   color: var(--muted);
 }
 .t0 {
-  background: #edf3ff;
-  color: #3469d7;
+  background: var(--tint, #edf3ff);
+  color: var(--link, #3469d7);
 }
 .t1 {
-  background: #e7f8f2;
-  color: #0e997c;
+  background: var(--positive, #e7f8f2);
+  color: var(--gain, #0e997c);
 }
 .t2 {
-  background: #fff3e0;
-  color: #d28a20;
+  background: var(--warm, #fff3e0);
+  color: var(--gold, #d28a20);
 }
 .agenda:first-of-type .iconTile {
-  color: #e49520;
-  background: #fff4e3;
+  color: var(--gold, #e49520);
+  background: var(--warm, #fff4e3);
 }
 .columns {
   grid-template-columns: 280px minmax(0, 1fr);
@@ -813,12 +813,12 @@ main {
 }
 .policyList button:hover,
 .choice:hover:enabled {
-  background: #f4f7ff;
+  background: var(--tint, #f4f7ff);
 }
 .note,
 .choice {
-  background: #f6f8fc;
-  color: #42536e;
+  background: var(--shade, #f6f8fc);
+  color: var(--text, #42536e);
   padding: 14px 16px;
   border-radius: 9px;
   line-height: 1.85;
@@ -846,7 +846,7 @@ main {
   color: var(--blue);
 }
 .entry span {
-  color: #516079;
+  color: var(--text, #516079);
 }
 .slot {
   padding-top: 12px;
@@ -864,7 +864,7 @@ main {
   flex: 1;
 }
 dialog {
-  background: white;
+  background: var(--surface, white);
   color: inherit;
   padding: 0;
   border: none;
@@ -1249,7 +1249,7 @@ dialog::backdrop,
   }
 }
 .projection {
-  background: #fafbfe;
+  background: var(--shade, #fafbfe);
   border: 1px solid var(--line);
   padding: 16px;
   border-radius: 10px;
@@ -1322,7 +1322,7 @@ dialog::backdrop,
 .modal > .between:first-child {
   position: sticky;
   top: -1px;
-  background: #fff;
+  background: var(--surface, white);
   z-index: 3;
   padding-block: 15px;
   margin-top: -15px;

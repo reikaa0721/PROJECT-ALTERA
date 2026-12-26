@@ -1,0 +1,799 @@
+/* The selector uses the active theme's tokens; individual previews keep their own palettes. */
+dialog:has(.appearance) {
+  width: min(790px, 95vw);
+}
+.themeSelect {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.themeSelect select {
+  min-width: 124px;
+}
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 18px 0 22px;
+}
+.swatch {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--surface, white);
+  text-align: left;
+  gap: 0;
+  min-width: 0;
+}
+.swatch:hover {
+  border-color: var(--blue);
+  box-shadow: 0 3px 14px #09204414;
+}
+.swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--blue);
+  border-color: transparent;
+}
+.themeSample {
+  display: block;
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.themeLabel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 13px;
+  gap: 1px;
+}
+.themeLabel b {
+  font-size: 1.03rem;
+}
+.themeLabel small {
+  letter-spacing: 0.095em;
+  font-size: 10px;
+  font-family: Arial, sans-serif;
+}
+.themeLabel svg {
+  position: absolute;
+  right: 10px;
+  top: 11px;
+  color: var(--blue);
+}
+.themeFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+  padding-top: 16px;
+}
+.themeFoot span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+.themeFoot small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.86rem;
+}
+.themeFoot .btn {
+  padding-inline: 24px;
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .themeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 13px 0;
+  }
+  .themeLabel {
+    padding: 8px 10px;
+  }
+  .themeLabel small {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .themeFoot {
+    padding-top: 10px;
+  }
+  .themeFoot .btn {
+    padding-inline: 15px;
+  }
+  .themeFoot small {
+    font-size: 11px;
+  }
+  .themeFoot span {
+    font-size: 12px;
+  }
+  .app .btn.themeToggle {
+    padding-inline: 9px;
+  }
+  .app .themeToggle span {
+    display: none;
+  }
+  .app .title .flex {
+    gap: 7px;
+  }
+}
+@media (max-height: 710px) {
+  .themeSample {
+    max-height: 98px;
+  }
+  .themeLabel {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .app .title .btn {
+    padding-inline: 7px;
+  }
+  .app .title h1 {
+    font-size: 19px;
+  }
+}
+/* Shared semantic roles. Political colours are intentionally independent of these tokens. */
+:root:where([data-theme]:not([data-theme='classic'])) {
+  --surface: #fff;
+  --text: color-mix(in srgb, var(--ink) 83%, var(--surface));
+  --secondary: var(--muted);
+  --link: var(--blue);
+  --outline: color-mix(in srgb, var(--blue) 52%, var(--surface));
+  --stroke: var(--line);
+  --track: var(--line);
+  --tint: color-mix(in srgb, var(--blue) 8%, var(--surface));
+  --shade: color-mix(in srgb, var(--ink) 3.6%, var(--surface));
+  --gain: #00765b;
+  --gold: #975700;
+  --loss: #b72c38;
+  --radius: 4px;
+  --control: 3px;
+  --button: var(--blue);
+  --on-button: white;
+  --rail: #f5f6f9;
+  --rail-ink: var(--ink);
+  --rail-text: var(--muted);
+  --rail-line: var(--line);
+  --rail-active: var(--blue);
+  --rail-current: white;
+}
+:root:not([data-theme='classic'])
+  .app
+  :is(
+    .btn,
+    select,
+    input:not([type='range']),
+    .tabs > button,
+    .icon,
+    .note,
+    .coalition,
+    .pol-choice,
+    .pol-tip,
+    .ec-country,
+    .tag,
+    .mode,
+    .pol-tag,
+    .policyList > button,
+    .player,
+    .player button,
+    .projection,
+    .swatch,
+    .iconTile,
+    .ec-stats .card span,
+    .photo
+  ) {
+  border-radius: var(--control);
+}
+:root:not([data-theme='classic']) .app .themeSample {
+  border-radius: var(--control) var(--control) 0 0;
+}
+:root:not([data-theme='classic']) :is(.card, dialog) {
+  border-radius: var(--radius);
+}
+:root:not([data-theme='classic']) aside {
+  background: var(--rail);
+  color: var(--rail-ink);
+  border-right: 1px solid var(--rail-line);
+}
+:root:not([data-theme='classic']) aside :is(nav small, .profile small, .profile svg) {
+  color: var(--rail-text);
+}
+:root:not([data-theme='classic']) aside :is(nav, .bottomNav) button {
+  color: var(--rail-ink);
+  border-radius: var(--control);
+}
+:root:not([data-theme='classic']) aside :is(nav, .bottomNav) button svg {
+  color: currentColor;
+}
+:root:not([data-theme='classic']) aside :is(.bottomNav, .profile) {
+  border-color: var(--rail-line);
+}
+:root:not([data-theme='classic']) aside button:hover:not(.active, .brand) {
+  background: color-mix(in srgb, var(--rail-ink) 8%, transparent);
+  color: var(--rail-ink);
+}
+:root:not([data-theme='classic']) aside nav button.active {
+  background: var(--rail-active);
+  color: var(--rail-current);
+  box-shadow: none;
+  font-weight: 650;
+}
+:root:not([data-theme='classic']) .brand {
+  padding-left: 18px;
+  gap: 10px;
+}
+:root:not([data-theme='classic']) .slim .brand {
+  padding: 0;
+}
+:root:not([data-theme='classic']) .btn.primary {
+  background: var(--button);
+  border-color: var(--button);
+  color: var(--on-button);
+}
+:root:not([data-theme='classic']) .btn.primary:enabled:hover {
+  filter: brightness(0.91);
+}
+:root:not([data-theme='classic']) .title .btn:hover {
+  border-color: var(--blue);
+}
+:root:not([data-theme='classic']) .btn:disabled {
+  opacity: 0.62;
+}
+:root:not([data-theme='classic']) :is(.alt-atlas, .mapSlot) {
+  background: var(--sea);
+}
+:root:not([data-theme='classic']) .alt-atlas-key,
+:root:not([data-theme='classic']) .alt-atlas-north {
+  color: var(--ink);
+}
+:root:not([data-theme='classic']) .alt-atlas-sea {
+  fill: var(--muted);
+}
+:root:not([data-theme='classic']) .app .alt-atlas-ui button {
+  color: var(--ink);
+}
+:root:not([data-theme='classic']) .app .alt-atlas-ui,
+:root:not([data-theme='classic']) .alt-atlas[data-focus='true'] .alt-atlas-key {
+  background: var(--surface);
+}
+:root:not([data-theme='classic']) .alt-atlas-ui button + button {
+  border-color: var(--line);
+}
+:root:not([data-theme='classic']) .alt-atlas-ui button:hover {
+  background: var(--tint);
+}
+/* Government service manual — a blue masthead, high contrast and a tactile green submit action. */
+html[data-theme='uk'] {
+  --ink: #0b0c0c;
+  --blue: #1d70b8;
+  --muted: #505a5f;
+  --bg: white;
+  --line: #b1b4b6;
+  --rail: #f3f2f1;
+  --rail-active: #d2e2f1;
+  --rail-current: #133e65;
+  --radius: 0;
+  --control: 0;
+  --button: #00703c;
+  --sea: #e2f1fa;
+}
+html[data-theme='uk'] header,
+html[data-theme='uk'] .brand {
+  background: #1d70b8;
+  color: white;
+}
+html[data-theme='uk'] .brand {
+  min-height: var(--top);
+  margin-bottom: 24px;
+}
+html[data-theme='uk'] .brand span {
+  letter-spacing: 0;
+  font:
+    900 26px/0.95 Arial,
+    sans-serif;
+}
+html[data-theme='uk'] .brand span small {
+  color: #fff;
+  letter-spacing: 1.9px;
+  font-size: 9px;
+}
+html[data-theme='uk'] header :is(.icon, .date, .country) svg {
+  color: inherit;
+}
+html[data-theme='uk'] header .icon {
+  color: white;
+}
+html[data-theme='uk'] header .icon:hover {
+  background: #144e82;
+}
+html[data-theme='uk'] .extras {
+  border-color: #ffffff4a;
+}
+html[data-theme='uk'] .mode {
+  background: #cce2f5;
+  color: #144978;
+}
+html[data-theme='uk'] .player {
+  background: #155993;
+}
+html[data-theme='uk'] .player button:not([aria-pressed='true']) {
+  color: white;
+}
+html[data-theme='uk'] .player button:not([aria-pressed='true']):hover {
+  background: #0e4472;
+}
+html[data-theme='uk'] .btn.primary {
+  box-shadow: 0 3px #002d18;
+}
+html[data-theme='uk'] .btn.primary:active {
+  transform: translateY(2px);
+}
+html[data-theme='uk'] .card {
+  box-shadow: none;
+  border-color: #c4c8cb;
+}
+html[data-theme='uk'] :is(.kpi, .ec-stats .card) {
+  border-width: 4px 0 0;
+  border-color: var(--blue);
+  background: #f3f5f6;
+}
+html[data-theme='uk'] .app .card h2 svg {
+  color: var(--ink);
+}
+html[data-theme='uk'] :is(.link, .more) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+html[data-theme='uk'] nav button.active {
+  box-shadow: inset 5px 0 var(--blue) !important;
+}
+html[data-theme='uk'] :focus-visible {
+  outline: 3px solid #ffdd00;
+  box-shadow: 0 0 0 5px #0b0c0c;
+}
+html[data-theme='uk'] .btn:not(.primary),
+html[data-theme='uk'] select {
+  border-color: var(--ink);
+  box-shadow: none;
+}
+/* French republican editorial layout */
+html[data-theme='fr'] {
+  --ink: #161616;
+  --blue: #000091;
+  --muted: #606070;
+  --line: #dfdfe8;
+  --bg: #fff;
+  --rail: #f5f5fe;
+  --rail-ink: #252544;
+  --rail-active: #e3e3fd;
+  --rail-current: #000091;
+  --radius: 0;
+  --control: 0;
+  --sea: #eceeff;
+  --map-shore: #e0e3f8;
+  --map-surf: #eff0ff;
+  --map-bank: #c5c8ed;
+  --map-grid: #a2a5dd;
+}
+html[data-theme='fr'] .brand {
+  min-height: 109px;
+  background: white;
+  box-shadow: 0 3px 8px #16161610;
+  margin-bottom: 18px;
+}
+html[data-theme='fr'] .brand span {
+  font:
+    800 15px/1.04 Arial,
+    sans-serif;
+  letter-spacing: 0.25px;
+  color: #161616;
+}
+html[data-theme='fr'] .brand small {
+  font:
+    italic 12px Georgia,
+    serif;
+  letter-spacing: 0.15px;
+  color: #383844;
+}
+html[data-theme='fr'] .brand .frMonogram {
+  background: linear-gradient(110deg, #000091 46%, white 46% 55%, #e1000f 55%);
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 34px;
+  font:
+    italic bold 28px Georgia,
+    serif;
+}
+html[data-theme='fr'] header {
+  box-shadow: 0 3px 9px #00003c0c;
+  border-top: 4px solid;
+  border-image: linear-gradient(90deg, #000091 33%, #fff 33% 66%, #e1000f 66%) 1;
+}
+html[data-theme='fr'] .country,
+html[data-theme='fr'] h1 {
+  color: #000091;
+}
+html[data-theme='fr'] .card {
+  box-shadow: none;
+}
+html[data-theme='fr'] :is(.kpi, .ec-stats .card) {
+  background: #f5f5fe;
+  border: 0;
+  border-bottom: 3px solid #000091;
+}
+html[data-theme='fr'] :is(.kpi, .ec-stats .card):nth-child(even) {
+  border-color: #e1000f;
+}
+html[data-theme='fr'] .sectionHead {
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme='fr'] .app .btn:not(.primary) {
+  border-color: #000091;
+  color: #000091;
+}
+html[data-theme='fr'] .app .tabs > .active,
+html[data-theme='fr'] .app nav button.active {
+  box-shadow: inset 4px 0 #000091;
+}
+html[data-theme='fr'] .legend b {
+  color: #000091;
+}
+/* Federal document styling */
+html[data-theme='ca'] {
+  --blue: #284e71;
+  --bg: #fff;
+  --ink: #222e3b;
+  --muted: #516172;
+  --line: #ced7df;
+  --rail: #26374a;
+  --rail-ink: #f5f7f9;
+  --rail-text: #bcd0df;
+  --rail-line: #ffffff28;
+  --rail-active: #fff;
+  --rail-current: #23384e;
+  --sea: #e6eff4;
+  --map-surf: #e7f1f5;
+  --map-shore: #d2e5ef;
+  --control: 3px;
+  --radius: 3px;
+  --button: #26374a;
+}
+html[data-theme='ca'] .brand {
+  background: white;
+  color: #1d2b39;
+  margin-bottom: 20px;
+  min-height: var(--top);
+}
+html[data-theme='ca'] .brand span {
+  font:
+    600 23px/1 Georgia,
+    serif;
+  letter-spacing: 0.2px;
+}
+html[data-theme='ca'] .brand small {
+  font:
+    500 10px Arial,
+    sans-serif;
+  letter-spacing: 0;
+  color: #26374a;
+}
+html[data-theme='ca'] header {
+  border-bottom: 4px solid #26374a;
+}
+html[data-theme='ca'] h1:after {
+  content: '';
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: #af3c43;
+  margin-top: 6px;
+}
+html[data-theme='ca'] .country {
+  font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+}
+html[data-theme='ca'] .app nav button.active {
+  box-shadow: inset 4px 0 #c32c35;
+}
+html[data-theme='ca'] :is(.kpi, .ec-stats .card) {
+  background: #f2f5f7;
+  border-color: transparent;
+}
+html[data-theme='ca'] .card {
+  box-shadow: none;
+}
+html[data-theme='ca'] .sectionHead {
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme='ca'] .app .card h2 svg {
+  color: #af3c43;
+}
+html[data-theme='ca'] .app .more {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Singapore service portal */
+html[data-theme='sg'] {
+  --blue: #ad1f41;
+  --ink: #222c42;
+  --muted: #606c7e;
+  --bg: #f4f6fa;
+  --line: #e8eaf0;
+  --rail: #fff;
+  --rail-active: #fce8ec;
+  --rail-current: #ad1f41;
+  --radius: 20px;
+  --control: 14px;
+  --button: #be2146;
+  --sea: #e0f4f4;
+  --map-surf: #e3f7f6;
+  --map-shore: #d7eeee;
+  --map-bank: #afd5d4;
+  --map-grid: #72afaf;
+}
+html[data-theme='sg'] .brand img {
+  padding: 8px;
+  background: #c32344;
+  border-radius: 50%;
+  width: 42px;
+}
+html[data-theme='sg'] .brand span {
+  letter-spacing: 1px;
+  color: #a70e36;
+}
+html[data-theme='sg'] .brand small {
+  color: #586476;
+  letter-spacing: 0.45px;
+  font-size: 11px;
+}
+html[data-theme='sg'] header {
+  border-top: 4px solid #b31c3f;
+}
+html[data-theme='sg'] .app :is(.card, dialog) {
+  box-shadow: 0 5px 18px #24355009;
+  border-color: transparent;
+}
+html[data-theme='sg'] .app .btn,
+html[data-theme='sg'] .app nav button,
+html[data-theme='sg'] .app .mode {
+  border-radius: 40px;
+}
+html[data-theme='sg'] .app .card h2 svg {
+  color: #007877;
+}
+html[data-theme='sg'] .app .coalition {
+  background: #e6f6f4;
+  color: #006861;
+}
+html[data-theme='sg'] .app .tabs > button.active {
+  background: #006e70;
+  color: white;
+}
+html[data-theme='sg'] .app .pol-tag {
+  background: #e5f4f3;
+  color: #00696a;
+}
+html[data-theme='sg'] .app .btn.primary {
+  padding-inline: 18px;
+}
+@media (max-width: 730px) {
+  html[data-theme='sg'] .app .btn.step {
+    padding-inline: 10px;
+  }
+}
+/* Night Navigation. A chart room at dusk, with meridian lines and a brass compass. */
+html[data-theme='night'] {
+  color-scheme: dark;
+  --ink: #f4f0e4;
+  --muted: #a6bbb7;
+  --bg: #091b1e;
+  --blue: #e6bf81;
+  --surface: #122a2c;
+  --line: #294347;
+  --rail: #08191c;
+  --rail-text: #92aaa7;
+  --rail-ink: #d5e3dd;
+  --rail-line: #b2c7bd24;
+  --rail-active: #203638;
+  --rail-current: #f2ca8d;
+  --stroke: #294347;
+  --sea: radial-gradient(ellipse at 50% 40%, #183b3e, #0c2529);
+  --map-edge: #4e6057;
+  --map-bank: #437272;
+  --map-shore: #163336;
+  --map-surf: #193b3d;
+  --map-neighbor: #223638;
+  --map-grid: #8fbbb3;
+  --map-border: #c4d5ba;
+  --shade: #193437;
+  --tint: #38382f;
+  --track: #29484b;
+  --outline: #deb575;
+  --on-button: #1c251c;
+  --gain: #73d9b5;
+  --loss: #ff9383;
+  --gold: #e5b672;
+  --warm: #433929;
+  --positive: #1a4039;
+  --radius: 10px;
+  --control: 6px;
+  --engraved: Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', serif;
+}
+html[data-theme='night'] .app {
+  background: radial-gradient(ellipse at 49% 0, #17363666, transparent 70%) fixed;
+  min-height: 100dvh;
+}
+html[data-theme='night'] aside {
+  isolation: isolate;
+}
+html[data-theme='night'] aside::after,
+html[data-theme='night'] header:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  background: url('/celestial.svg') center center/cover no-repeat;
+  opacity: 0.13;
+  z-index: -1;
+}
+html[data-theme='night'] aside::after {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 340px;
+  opacity: 0.12;
+  mask-image: linear-gradient(transparent, #000);
+}
+html[data-theme='night'] .brand {
+  color: #efc787;
+}
+html[data-theme='night'] .brand span {
+  font: 600 20px/1.15 var(--engraved);
+  letter-spacing: 2.4px;
+}
+html[data-theme='night'] .brand small {
+  color: #b6a588;
+  font:
+    9px/1.3 Georgia,
+    serif;
+  letter-spacing: 2.25px;
+}
+html[data-theme='night'] .app nav button.active {
+  box-shadow: inset 3px 0 #e6bf81;
+  background: linear-gradient(90deg, #d6a85b29, #d6a85b0b);
+}
+html[data-theme='night'] header {
+  background: #10282b;
+  border-color: #c5a06854;
+  isolation: isolate;
+}
+html[data-theme='night'] header:before {
+  inset: 0 47% 0 18%;
+  background-position: center 34%;
+  opacity: 0.36;
+  mask-image: linear-gradient(90deg, transparent, #000 65%, transparent);
+}
+html[data-theme='night'] .app :is(h1, h2, .country) {
+  font-family: var(--engraved);
+  letter-spacing: 0.04em;
+}
+html[data-theme='night'] .app h1 {
+  color: #f2d097;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+html[data-theme='night'] h1:after {
+  content: '';
+  display: block;
+  height: 5px;
+  width: 76px;
+  background: linear-gradient(#bb9765, #bb9765) center left/100% 1px no-repeat;
+  mask-image: linear-gradient(90deg, black, transparent);
+}
+html[data-theme='night'] .app .card {
+  background: linear-gradient(120deg, #17343661, transparent 48%), var(--surface);
+  box-shadow:
+    inset 0 1px #ffffff06,
+    0 4px 16px #0000000f;
+}
+html[data-theme='night'] .app :is(.kpi, .ec-stats .card) {
+  border-top-color: #a28a5f99;
+}
+html[data-theme='night'] .app :is(.kpi, .ec-stats .card) strong {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+html[data-theme='night'] .app .btn.primary {
+  background: linear-gradient(110deg, #f3d7a3, #d9ac6a);
+  font-weight: 650;
+}
+html[data-theme='night'] .app :is(.coalition, .mode, .tag, .tabs button.active) {
+  color: var(--blue);
+}
+html[data-theme='night'] .app .coalition {
+  background: #273934;
+  outline: 1px solid #cfa96e33;
+}
+html[data-theme='night'] .app .sectionHead {
+  border-bottom: 1px solid #dfc98f21;
+}
+html[data-theme='night'] .app .player {
+  background: #071a1d;
+}
+html[data-theme='night'] .player button[aria-pressed='true'] {
+  background: #293e3c;
+}
+html[data-theme='night'] dialog {
+  border: 1px solid #726346;
+}
+html[data-theme='night'] .app .pol-badge i {
+  color: #fff;
+}
+html[data-theme='night'] .app .alt-atlas-state {
+  font-family: var(--engraved);
+}
+html[data-theme='night'] .app .alt-atlas-tip {
+  background: #071a1d;
+  color: var(--ink);
+  border: 1px solid #a99264;
+}
+html[data-theme='night'] .app .alt-atlas-north {
+  color: var(--blue);
+}
+html[data-theme='night'] .app .alt-atlas-key {
+  color: #b6ceca;
+}
+html[data-theme='night'] .app .alt-atlas-sea {
+  fill: #92b2b1;
+}
+html[data-theme='night'] .app .alt-atlas-city text {
+  paint-order: stroke;
+  stroke: #0b2224;
+  stroke-width: 2;
+  fill: #fff;
+}
+html[data-theme='night'] .app .toast {
+  color: #142e31;
+  background: #ecd09e;
+}
+html[data-theme='night'] .app .bell i {
+  border-color: var(--surface);
+}
+@media (max-width: 1100px) {
+  html[data-theme='night'] .brand {
+    gap: 7px;
+  }
+  html[data-theme='night'] .brand span {
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+  html[data-theme='night'] .brand small {
+    letter-spacing: 1.7px;
+  }
+  html[data-theme='night'] header:before {
+    opacity: 0.15;
+  }
+}
+@media (max-width: 735px) {
+  html[data-theme='night'] h1:after {
+    display: none;
+  }
+  html[data-theme='night'] header:before {
+    right: 12%;
+    left: 20%;
+  }
+  html[data-theme='uk'] .brand,
+  html[data-theme='ca'] .brand {
+    min-height: 78px;
+  }
+}

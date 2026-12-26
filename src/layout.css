@@ -28,7 +28,7 @@ html.readable :is(.pol-root, .ec-wrap) h2 {
 }
 .app .ec-stats .card > div {
   font-size: 1rem;
-  color: #506077;
+  color: var(--text, #506077);
   font-weight: 500;
 }
 .app .ec-stats .card span {
@@ -84,11 +84,11 @@ nav button,
 .app :is(.ec-scroll, .pol-table, .overflow) table :is(th, td):first-child {
   position: sticky;
   left: 0;
-  background-color: white;
+  background-color: var(--surface, white);
   z-index: 1;
 }
 .app :is(.ec-scroll, .pol-table, .overflow) table th:first-child {
-  background-color: #f6f8fb;
+  background-color: var(--shade, #f6f8fb);
   z-index: 2;
 }
 .app .comparison td:not(:first-child),
@@ -102,7 +102,7 @@ nav button,
   white-space: nowrap;
 }
 .app .comparison tr:hover td {
-  background: #f8faff;
+  background: var(--shade, #f8faff);
 }
 .app .overflow.archiveStats {
   max-height: 65dvh;
@@ -508,11 +508,11 @@ body:has(.expanded .shade) {
   display: flex;
   gap: 12px;
   align-items: center;
-  background: #eef4ff;
+  background: var(--tint, #eef4ff);
   border-radius: 8px;
   flex-wrap: wrap;
   font-size: 0.929rem;
-  color: #35587e;
+  color: var(--link, #35587e);
   margin-top: 12px;
 }
 .digest ~ .feed {
@@ -566,10 +566,10 @@ body:has(.expanded .shade) {
 .checkpoint summary {
   padding-block: 10px;
   cursor: pointer;
-  color: #2b5bc4;
+  color: var(--link, #2b5bc4);
 }
 .checkpoint .btn.error {
-  color: #b23d39;
+  color: var(--loss, #b23d39);
 }
 .checkpoint input {
   flex: 1;

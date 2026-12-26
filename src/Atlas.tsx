@@ -3,6 +3,7 @@ import { Plus, Minus, LocateFixed } from 'lucide-react'
 import { regions } from './world'
 import { districtName } from './politics'
 import { shores, provinces, districts as constituencies, centers } from './atlasData'
+import { useColors } from './themes'
 import './atlas.css'
 
 interface AtlasProps {
@@ -15,7 +16,6 @@ interface AtlasProps {
   legendTitle?: string
 }
 
-const shades = ['#bfdbfa', '#96c3f3', '#73aae9', '#508edc', '#3473cc', '#2157ab']
 const capitals = [
   [462, 281],
   [463, 112],
@@ -62,7 +62,7 @@ function fit(level: number, x: number, y: number) {
   }
 }
 
-function shade(value: number) {
+function shade(shades: readonly string[], value: number) {
   const slot = Math.min(1, Math.max(0, value)) * (shades.length - 1)
   const i = Math.min(shades.length - 2, Math.floor(slot))
   const parts = [1, 3, 5].map((n) => {
@@ -76,14 +76,19 @@ function shade(value: number) {
 }
 
 function dark(color: string) {
-  const rgb = parseInt(color.slice(1), 16)
-  return (rgb >> 16) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114 < 155
+  // Select label ink from relative luminance, including interpolated and party fills.
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const channel = parseInt(color.slice(i, i + 2), 16) / 255
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.19
 }
 
 function labelStyle(color: string) {
+  const lightText = dark(color)
   return {
-    fill: dark(color) ? '#fff' : '#12335d',
-    stroke: dark(color) ? '#23498556' : '#dbefff66',
+    fill: lightText ? '#fff' : '#081c2f',
+    stroke: lightText ? '#14294799' : '#e9f6ff88',
   }
 }
 
@@ -98,6 +103,7 @@ export function Atlas({
   formatValue = getValue,
   legendTitle,
 }: AtlasProps) {
+  const { map: shades } = useColors()
   const id = useId()
   const [view, setView] = useState(defaultView)
   const [hover, setHover] = useState<number>()
@@ -110,7 +116,9 @@ export function Atlas({
   const paths = districts ? constituencies : provinces
   const min = Math.min(...values),
     max = Math.max(...values)
-  const fills = paths.map((_, i) => colors?.[i] ?? shade(max === min ? 0.5 : (values[i] - min) / (max - min)))
+  const fills = paths.map(
+    (_, i) => colors?.[i] ?? shade(shades, max === min ? 0.5 : (values[i] - min) / (max - min)),
+  )
   const name = (i: number) => (districts ? districtName(i) : regions[i].name + ' · ' + regions[i].capital)
   const positions = districts ? centers : capitals
   const zoomTo = (index: number) => {
@@ -159,7 +167,13 @@ export function Atlas({
       >
         <defs>
           <pattern id={id + 'grid'} width="117" height="91" x="32" y="33" patternUnits="userSpaceOnUse">
-            <path d="M0 91V0H117" stroke="#75a8cf" strokeWidth="1.2" opacity=".21" fill="none" />
+            <path
+              d="M0 91V0H117"
+              stroke="var(--map-grid,#75a8cf)"
+              strokeWidth="1.2"
+              opacity=".21"
+              fill="none"
+            />
           </pattern>
           <g id={id + 'land'} transform="scale(.25)" fillRule="evenodd">
             <path d={shores} />
@@ -170,16 +184,16 @@ export function Atlas({
         </defs>
         <g transform={`translate(${x + 500},${y + 260}) scale(${zoom}) translate(-500,-260)`}>
           <rect width="1000" height="520" fill={`url(#${id}grid)`} />
-          <g fill="#ecf6fd" strokeLinejoin="round">
-            <use href={'#' + id + 'land'} stroke="#e1f1fb" strokeWidth="112" />
-            <use href={'#' + id + 'land'} stroke="#e8f5fe" strokeWidth="53" />
-            <use href={'#' + id + 'land'} stroke="#aed2eb" strokeWidth="15" />
+          <g fill="var(--map-coast,#ecf6fd)" strokeLinejoin="round">
+            <use href={'#' + id + 'land'} stroke="var(--map-shore,#e1f1fb)" strokeWidth="112" />
+            <use href={'#' + id + 'land'} stroke="var(--map-surf,#e8f5fe)" strokeWidth="53" />
+            <use href={'#' + id + 'land'} stroke="var(--map-bank,#aed2eb)" strokeWidth="15" />
           </g>
           <path
             d={shores}
             transform="scale(.25)"
-            fill="#f4f5f2"
-            stroke="#bfced8"
+            fill="var(--map-neighbor,#f4f5f2)"
+            stroke="var(--map-edge,#bfced8)"
             strokeWidth="4"
             fillRule="evenodd"
           />
@@ -192,7 +206,7 @@ export function Atlas({
             transform="scale(.25)"
             fillRule="evenodd"
             strokeLinejoin="round"
-            stroke="#fff"
+            stroke="var(--map-border,#fff)"
             strokeWidth={districts ? 3.6 : 6.2}
           >
             {paths.map((d, i) => (

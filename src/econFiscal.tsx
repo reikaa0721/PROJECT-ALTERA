@@ -297,12 +297,12 @@ export function FiscalProjection({ g, base, plan, delay, setDelay, years, setYea
             >
               <defs>
                 <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-                  <stop stopColor="#3266df" stopOpacity=".16" />
-                  <stop offset="100%" stopColor="#3266df" stopOpacity=".01" />
+                  <stop stopColor="var(--blue,#3266df)" stopOpacity=".16" />
+                  <stop offset="100%" stopColor="var(--blue,#3266df)" stopOpacity=".01" />
                 </linearGradient>
               </defs>
               {[24, 63.5, 103, 142.5, 182].map((j) => (
-                <path key={j} d={'M12 ' + j + ' H588'} stroke="#d5deeb" strokeDasharray="4 4" />
+                <path key={j} d={'M12 ' + j + ' H588'} stroke="var(--line,#d5deeb)" strokeDasharray="4 4" />
               ))}
               <path d={b + ' V199 H12 Z'} fill={'url(#' + id + ')'} />
               {metric === 0 && hi >= 95 && lo < 95 && (
@@ -310,7 +310,7 @@ export function FiscalProjection({ g, base, plan, delay, setDelay, years, setYea
               )}
               <path
                 d={b}
-                stroke="#3266df"
+                stroke="var(--blue,#3266df)"
                 strokeWidth={3}
                 fill="none"
                 strokeLinejoin="round"
@@ -332,7 +332,7 @@ export function FiscalProjection({ g, base, plan, delay, setDelay, years, setYea
                   cx={x(active)}
                   cy={y(v[active])}
                   r={5.5}
-                  fill={i ? '#3266df' : '#139c85'}
+                  fill={i ? 'var(--blue,#3266df)' : '#139c85'}
                   stroke="#fff"
                   strokeWidth={2}
                 />

@@ -15,7 +15,7 @@ import {
 } from './econGrowth'
 
 const colors = [
-  '#3266df',
+  'var(--blue,#3266df)',
   '#159b89',
   '#9667d0',
   '#de9438',
@@ -406,7 +406,7 @@ export function IndustryAnalysis({
               </svg>
               <div className="ec-flex">
                 <small style={{ color: 'var(--blue)' }}>实线 · 实际 {num(real, 1)}</small>
-                <small style={{ color: '#087865' }}>虚线 · 潜在 {num(sector.capacity, 1)}</small>
+                <small style={{ color: 'var(--gain,#087865)' }}>虚线 · 潜在 {num(sector.capacity, 1)}</small>
               </div>
             </div>
           )}

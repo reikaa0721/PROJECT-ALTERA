@@ -1,3 +1,4 @@
+import { useColors } from './themes'
 import { useMemo, useState, useId, type ReactNode } from 'react'
 import {
   ArrowUpRight,
@@ -50,12 +51,13 @@ const colors = ['#3266df', '#10a78b', '#9866db', '#de9422', '#e26155', '#7792b9'
 type Metric = [string, string, string, LucideIcon]
 
 function Stats({ items }: { items: Metric[] }) {
+  const { charts } = useColors()
   return (
     <div className="ec-stats">
       {items.map(([name, value, note, Icon], i) => (
         <div className="card" key={name}>
           <div>
-            <span style={{ color: colors[i], background: colors[i] + '14' }}>
+            <span style={{ color: charts[i], background: charts[i] + '18' }}>
               <Icon size={17} />
             </span>
             {name}
@@ -192,17 +194,22 @@ function Series({
       >
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="#3266df" stopOpacity=".21" />
-            <stop offset="100%" stopColor="#3266df" stopOpacity="0" />
+            <stop stopColor="var(--blue)" stopOpacity=".21" />
+            <stop offset="100%" stopColor="var(--blue)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0.0, 0.33, 0.66, 1].map((v) => (
-          <path key={v} d={'M15 ' + (153 - v * 131) + ' h570'} stroke="#dae3f2" strokeDasharray="4,4" />
+          <path
+            key={v}
+            d={'M15 ' + (153 - v * 131) + ' h570'}
+            stroke="var(--line,#dae3f2)"
+            strokeDasharray="4,4"
+          />
         ))}
         <path d={path + ' V166 H15 Z'} fill={'url(#' + id + ')'} />
         <path
           d={path}
-          stroke="#3266df"
+          stroke="var(--blue)"
           fill="none"
           strokeWidth="2.7"
           vectorEffect="non-scaling-stroke"
@@ -217,7 +224,7 @@ function Series({
                 cx={x(i)}
                 cy={y(v)}
                 r={active === i ? 5 : 3}
-                fill="#3266df"
+                fill="var(--blue)"
                 stroke="white"
                 strokeWidth="2"
               />

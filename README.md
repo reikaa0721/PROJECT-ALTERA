@@ -16,6 +16,21 @@
 
 浏览器通过 IndexedDB 保存世界。手动存档可并行保留多条路线。换设备、换域名或清理浏览器前请先导出 JSON。导入会新建一个独立存档。无账号、无云同步、无外部付费 API。
 
+## 界面主题
+
+点击页面标题旁的「界面主题」打开预览面板。手机上点调色板图标，也可以在「游戏设置」里选择主题。选择后立即生效，偏好只保存在本机浏览器。下表中的链接可临时预览，在面板里点选后才会记住。切换主题保留当前进度、国旗与政党色。
+
+| 试用主题 | 设计特点 | 设计参考 |
+| --- | --- | --- |
+| [夜航图志](https://altera-the-republic.vercel.app/?theme=night) | 墨绿海图、金色罗盘、星轨刻线与衬线标题 | ALTERA 原创 |
+| [英国](https://altera-the-republic.vercel.app/?theme=uk) | 亮蓝刊头、黑色标题、绿色操作键和黄色键盘焦点 | [GOV.UK](https://www.gov.uk/) · [品牌色](https://brand.design-system.service.gov.uk/colour/govuk-blue/) |
+| [法国](https://altera-the-republic.vercel.app/?theme=fr) | 蓝白红页眉、方形组件、蓝色标题与底线 | [法国政府](https://www.info.gouv.fr/) · [DSFR 色板](https://www.systeme-de-design.gouv.fr/static/html/v1.14/palette/primaire.html) |
+| [加拿大](https://altera-the-republic.vercel.app/?theme=ca) | 英法双语刊头、深蓝导航、红色标题短线 | [Canada.ca](https://www.canada.ca/en.html) · [用色指南](https://design.canada.ca/styles/colours.html) |
+| [新加坡](https://altera-the-republic.vercel.app/?theme=sg) | 红色强调、青色地图、圆角服务卡片 | [Gov.sg](https://www.gov.sg/) · [SGDS](https://www.designsystem.tech.gov.sg/foundations/colour) |
+| [共和国蓝](https://altera-the-republic.vercel.app/?theme=classic) | 靛蓝侧栏与浅色仪表盘 | ALTERA 默认外观 |
+
+这些外观借鉴公共网站的设计语言，标识为虚构共和国专门设计，与各国政府无隶属关系。开发者可在 `src/themes.ts` 注册主题和色阶，向 `src/Appearance.tsx` 添加刊头与预览，在 `src/themes.css` 配置样式。主题偏好与世界存档独立，导出世界时不携带外观设置。
+
 ## 深入分析
 
 - 在选举之夜检索候选人，筛选摇摆、决选和易手选区。点击某一行会定位地图，历史比较对齐同一选区。旧版 v1 开票记录只能检索当时保存的领先人。
@@ -46,6 +61,7 @@ npm run build
 npm run test:ui
 npm run test:revisions
 npm run test:widths
+npm run test:themes
 npm run test:journeys
 ```
 

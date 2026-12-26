@@ -75,7 +75,7 @@
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: #485a73;
+  color: var(--text, #485a73);
   font-weight: 550;
 }
 .ec-stats span {
@@ -123,7 +123,7 @@
   border-bottom: 1px solid var(--edge);
 }
 .ec-pair span {
-  color: #53647d;
+  color: var(--text, #53647d);
 }
 .ec-pair:last-child {
   border: 0;
@@ -138,7 +138,7 @@
 .ec-bar {
   height: 6px;
   overflow: hidden;
-  background: #eef2f8;
+  background: var(--track, #eef2f8);
   border-radius: 6px;
   min-width: 0;
 }
@@ -205,7 +205,7 @@
   font-weight: 400;
 }
 .ec-slider b {
-  color: #2a5bc7;
+  color: var(--link, #2a5bc7);
   text-align: right;
   font-size: 14px;
   font-weight: 650;
@@ -224,9 +224,9 @@
   display: grid;
   gap: 6px;
   border-radius: 10px;
-  background: #eff5ff;
+  background: var(--tint, #eff5ff);
   padding: 16px;
-  color: #295cce;
+  color: var(--link, #295cce);
   margin: 6px 0;
 }
 .ec-call strong {
@@ -236,14 +236,14 @@
 .ec-call span,
 .ec-call small {
   font-size: 12px;
-  color: #456698;
+  color: var(--link, #456698);
 }
 .ec-preview button.btn {
   width: 100%;
 }
 .ec-alert {
-  background: #eff5ff;
-  color: #295cce;
+  background: var(--tint, #eff5ff);
+  color: var(--link, #295cce);
   border-radius: 9px;
   padding: 14px;
   margin-top: 16px;
@@ -263,16 +263,16 @@
   margin-top: 13px;
 }
 .ec-country > svg {
-  color: #99a8bc;
+  color: var(--secondary, #99a8bc);
 }
 .ec-country:hover {
-  background: #f7f9fc;
+  background: var(--shade, #f7f9fc);
 }
 .ec-country.on {
-  border-color: #cddfff;
-  background: #f0f6ff;
+  border-color: var(--outline, #cddfff);
+  background: var(--tint, #f0f6ff);
   border-radius: 9px;
-  color: #2e5fd1;
+  color: var(--link, #2e5fd1);
 }
 .ec-country.on + button {
   border-top-color: transparent;
@@ -442,10 +442,10 @@
   font-size: 15px;
 }
 .ec-legend > div:first-child b {
-  color: #078e78;
+  color: var(--gain, #078e78);
 }
 .ec-legend > div:nth-child(2) b {
-  color: #3266df;
+  color: var(--blue);
 }
 .ec-plot svg {
   width: 100%;
@@ -463,11 +463,11 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: #e8f8f2;
+  background: var(--positive, #e8f8f2);
   padding: 12px;
   font-size: 13px;
   line-height: 1.65;
-  color: #117560;
+  color: var(--gain, #117560);
 }
 .ec-risk {
   margin-bottom: 12px;
@@ -483,12 +483,12 @@
   margin: 2px 0 0;
 }
 .ec-risk.caution {
-  background: #fff5df;
-  color: #995d0c;
+  background: var(--warm, #fff5df);
+  color: var(--gold, #995d0c);
 }
 .ec-assumptions {
-  background: #f4f7fc;
-  color: #5a6c88;
+  background: var(--shade, #f4f7fc);
+  color: var(--secondary, #5a6c88);
   margin-top: 18px;
   font-size: 12px;
 }
@@ -555,14 +555,14 @@
 }
 .ec-industries > button:hover,
 .ec-part:is(button):hover {
-  background: #f4f7fe;
+  background: var(--tint, #f4f7fe);
   color: var(--blue);
 }
 .ec-switch {
   scroll-margin-top: 128px;
 }
 .ec-switch .tabs {
-  background: white;
+  background: var(--surface, white);
   border-radius: 10px;
   border: 1px solid var(--line);
   padding: 3px;
@@ -685,12 +685,12 @@
 }
 .ec-summary {
   padding: 12px 14px;
-  background: #f4f7fe;
+  background: var(--tint, #f4f7fe);
   border-radius: 9px;
   margin-top: 15px;
   font-size: 13px;
   line-height: 1.8;
-  color: #475d80;
+  color: var(--text, #475d80);
 }
 .ec-analysis-footer {
   display: flex;

@@ -11,7 +11,8 @@
     "check": "tsc --noEmit",
     "test:revisions": "node tests/revisions.mjs",
     "test:widths": "node tests/widths.mjs",
-    "test:journeys": "node tests/journeys.mjs"
+    "test:journeys": "node tests/journeys.mjs",
+    "test:themes": "node tests/themes.mjs"
   },
   "type": "module",
   "dependencies": {

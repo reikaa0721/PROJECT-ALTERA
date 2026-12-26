@@ -64,7 +64,7 @@ export function Paths({ start, a, b, base, reform, lag, initial, historical }: P
   const round = (x: number) => x.toLocaleString('zh-CN', { maximumFractionDigits: metric === 7 ? 4 : 2 })
   const x = (i: number) => (i * 600) / n,
     y = (v: number) => 155 - (143 * (v - min)) / span
-  const colors = ['#8596b4', '#3266df']
+  const colors = ['#8596b4', 'var(--blue,#3266df)']
   return (
     <div className="projection stack">
       <div className="between">
@@ -112,9 +112,11 @@ export function Paths({ start, a, b, base, reform, lag, initial, historical }: P
             point(Math.max(0, Math.min(n, Math.round(((e.clientX - rect.left) * n) / rect.width))))
           }}
         >
-          {lag > 0 && <rect x="0" y="0" width={x(Math.min(lag, n))} height="168" fill="#edf3ff" />}
+          {lag > 0 && (
+            <rect x="0" y="0" width={x(Math.min(lag, n))} height="168" fill="var(--tint,#edf3ff)" />
+          )}
           {[12, 83.5, 155].map((v) => (
-            <path d={'M0 ' + v + 'H600'} stroke="#d8e1f0" key={v} strokeDasharray="4 5" />
+            <path d={'M0 ' + v + 'H600'} stroke="var(--line,#d8e1f0)" key={v} strokeDasharray="4 5" />
           ))}
           <path d={'M' + x(index) + ' 0v168'} stroke="#98aac5" />
           {paths.map((p, j) => (

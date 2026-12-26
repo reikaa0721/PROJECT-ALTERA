@@ -30,10 +30,10 @@ export function Seats({ seats, names }: { seats: number[]; names?: string[] }) {
           </circle>
         )
       })}
-      <text x={140} y={117} fill="#16233b" fontSize="29" fontWeight="700" textAnchor="middle">
+      <text x={140} y={117} fill="var(--ink,#16233b)" fontSize="29" fontWeight="700" textAnchor="middle">
         {total}
       </text>
-      <text x={140} y={139} fill="#758196" fontSize="12" textAnchor="middle">
+      <text x={140} y={139} fill="var(--muted,#758196)" fontSize="12" textAnchor="middle">
         总议席
       </text>
     </svg>
